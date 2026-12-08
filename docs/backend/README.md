@@ -22,3 +22,7 @@ python manage.py runserver
 ```
 
 Voir les documents de ce dossier pour les détails.
+
+## Organisation de l'équipe
+
+- [Répartition des fonctionnalités entre les deux développeurs](TEAM_WORKSTREAMS.md)
