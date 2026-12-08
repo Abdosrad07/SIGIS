@@ -22,4 +22,5 @@ urlpatterns = [
     path('api/v1/health/', HealthView.as_view(), name='api-health'),
     path('api/v1/auth/', include('apps.accounts.urls', namespace='accounts')),
     path('api/v1/users/', include('apps.accounts.urls', namespace='users')),
+    path('api/v1/admissions/', include('apps.admissions.urls', namespace='admissions')),
 ]
