@@ -76,9 +76,28 @@ export function AppLayout() {
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [resizing, setResizing] = useState(false)
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null)
   const navRef = useRef<HTMLElement>(null)
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
+  const resizeTimer = useRef<number | null>(null)
+
+  useEffect(
+    () => () => {
+      if (resizeTimer.current !== null) window.clearTimeout(resizeTimer.current)
+    },
+    [],
+  )
+
+  const onToggleSidebar = () => {
+    setResizing(true)
+    setCollapsed((value) => !value)
+    if (resizeTimer.current !== null) window.clearTimeout(resizeTimer.current)
+    resizeTimer.current = window.setTimeout(() => {
+      setResizing(false)
+      resizeTimer.current = null
+    }, 360)
+  }
 
   const measureIndicator = useCallback(() => {
     const nav = navRef.current
@@ -133,7 +152,7 @@ export function AppLayout() {
       ) : null}
 
       <aside
-        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[248px] flex-col border-r border-white/10 bg-black text-white transition-transform duration-200 lg:bottom-3 lg:left-3 lg:top-3 lg:rounded-3xl lg:border ${
+        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[248px] flex-col border-r border-white/10 bg-black text-white transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:bottom-3 lg:left-3 lg:top-3 lg:rounded-3xl lg:border ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 ${collapsed ? 'lg:w-[76px]' : 'lg:w-[248px]'}`}
       >
@@ -152,7 +171,7 @@ export function AppLayout() {
           <button
             type="button"
             aria-label={collapsed ? 'Déployer le menu' : 'Réduire le menu'}
-            onClick={() => setCollapsed((value) => !value)}
+            onClick={onToggleSidebar}
             className="hidden size-7 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white lg:grid"
           >
             {collapsed ? <PanelLeftOpen size={17} strokeWidth={2} /> : <PanelLeftClose size={17} strokeWidth={2} />}
@@ -176,9 +195,9 @@ export function AppLayout() {
           {indicator ? (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute z-0 rounded-xl border border-white/20 bg-gradient-to-r from-brand-600 to-brand-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-[top,height] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                collapsed ? 'left-2 right-2' : 'left-[30px] right-3'
-              }`}
+              className={`pointer-events-none absolute z-0 rounded-xl border border-white/20 bg-gradient-to-r from-brand-600 to-brand-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] ${
+                resizing ? '' : 'transition-[top,height] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+              } ${collapsed ? 'left-2 right-2' : 'left-[30px] right-3'}`}
               style={{ top: indicator.top, height: indicator.height }}
             />
           ) : null}
@@ -269,7 +288,7 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <div className={collapsed ? 'lg:pl-[100px]' : 'lg:pl-[272px]'}>
+      <div className={`transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${collapsed ? 'lg:pl-[100px]' : 'lg:pl-[272px]'}`}>
         <header className="sticky top-3 z-20 mx-3 mt-3 flex h-16 items-center gap-3 rounded-2xl border border-line bg-white/90 px-4 shadow-[0_8px_30px_rgba(28,25,23,0.06)] backdrop-blur-xl md:mx-6">
           <button type="button" aria-label="Ouvrir le menu" onClick={() => setSidebarOpen(true)} className="text-muted lg:hidden">
             <Menu size={20} strokeWidth={2} />

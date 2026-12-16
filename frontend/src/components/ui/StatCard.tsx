@@ -24,10 +24,10 @@ export function StatCard({ kpi, featured = false }: { kpi: Kpi; featured?: boole
 
   return (
     <article
-      className={`relative flex min-h-[152px] flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-shadow duration-300 ${
+      className={`relative flex min-h-[152px] flex-col justify-between overflow-hidden rounded-2xl border p-4 ${
         featured
-          ? 'border-brand-500 bg-brand-500 text-white shadow-[0_8px_20px_rgba(249,138,78,0.25)] hover:shadow-[0_20px_44px_-12px_rgba(249,138,78,0.38)]'
-          : 'border-line bg-white text-ink shadow-[0_1px_2px_rgba(28,25,23,0.03)] hover:shadow-[0_20px_44px_-14px_rgba(28,25,23,0.18)]'
+          ? 'border-brand-500 bg-brand-500 text-white shadow-[0_8px_20px_rgba(249,138,78,0.25)]'
+          : 'border-line bg-white text-ink shadow-[0_1px_2px_rgba(28,25,23,0.03)]'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
