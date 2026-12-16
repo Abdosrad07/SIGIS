@@ -71,8 +71,8 @@ export const dashboardFixture: DashboardPayload = {
   ],
   admissionStatus: [
     { name: 'Acceptées', value: 148, fill: '#f98a4e' },
-    { name: 'Soumises', value: 24, fill: '#ffc9a3' },
-    { name: 'Brouillons', value: 12, fill: '#1c1917' },
-    { name: 'Rejetées', value: 6, fill: '#e7ded7' },
+    { name: 'Soumises', value: 24, fill: '#7fa98f' },
+    { name: 'Brouillons', value: 12, fill: '#c98761' },
+    { name: 'Rejetées', value: 6, fill: '#d9c3ae' },
   ],
 }

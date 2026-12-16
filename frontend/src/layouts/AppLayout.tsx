@@ -4,12 +4,14 @@ import {
   Bell,
   BookOpen,
   CalendarCheck,
+  ChevronsLeft,
+  ChevronsRight,
+  CircleHelp,
   ClipboardList,
   FileCheck2,
   FileText,
   GraduationCap,
   LayoutDashboard,
-  LifeBuoy,
   LogOut,
   Menu,
   Search,
@@ -71,10 +73,31 @@ const roleLabels: Record<Role, string> = {
   ETUDIANT: 'Étudiant',
 }
 
+function HelpButton() {
+  return (
+    <span className="group relative inline-flex">
+      <button
+        type="button"
+        aria-label="Besoin d’aide ?"
+        className="grid size-6 place-items-center rounded-full border border-brand-200 bg-white/70 text-brand-700 transition-colors hover:bg-white"
+      >
+        <CircleHelp size={13} strokeWidth={1.9} />
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+      >
+        Besoin d’aide ?
+      </span>
+    </span>
+  )
+}
+
 export function AppLayout() {
   const { user, logout, setRole, canSwitchRole } = useAuth()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
 
   const onLogout = async () => {
     await logout()
@@ -97,41 +120,76 @@ export function AppLayout() {
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-line bg-white px-3 py-5 transition-transform lg:translate-x-0 ${
+        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[248px] flex-col border-r border-brand-200 bg-brand-50 transition-[width,transform] duration-200 lg:bottom-3 lg:left-3 lg:top-3 lg:rounded-3xl lg:border lg:shadow-[0_12px_40px_rgba(196,85,31,0.14)] ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } lg:translate-x-0 ${collapsed ? 'lg:w-[76px]' : 'lg:w-[248px]'}`}
       >
-        <div className="mb-7 flex items-center justify-between px-2">
-          <NavLink to="/dashboard" onClick={() => setSidebarOpen(false)} className="flex items-center gap-2 text-base font-semibold text-ink">
-            <span className="grid size-8 place-items-center rounded-xl bg-brand-500 text-white"><GraduationCap size={18} /></span>
-            SIGIS
+        <div className={`mb-5 flex pt-4 ${collapsed ? 'flex-col items-center gap-2 px-0' : 'items-center justify-between px-3'}`}>
+          <NavLink
+            to="/dashboard"
+            onClick={() => setSidebarOpen(false)}
+            className={`flex items-center gap-2 text-base font-semibold text-brand-900 ${collapsed ? 'lg:justify-center' : ''}`}
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-500 text-white">
+              <GraduationCap size={18} />
+            </span>
+            {!collapsed ? <span>SIGIS</span> : null}
           </NavLink>
-          <button type="button" aria-label="Fermer le menu" onClick={() => setSidebarOpen(false)} className="text-muted lg:hidden">
+
+          <button
+            type="button"
+            aria-label={collapsed ? 'Déployer le menu' : 'Réduire le menu'}
+            onClick={() => setCollapsed((value) => !value)}
+            className="hidden size-7 place-items-center rounded-lg text-brand-700 hover:bg-white lg:grid"
+          >
+            {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+          </button>
+
+          <button
+            type="button"
+            aria-label="Fermer le menu"
+            onClick={() => setSidebarOpen(false)}
+            className="text-brand-700 lg:hidden"
+          >
             <X size={18} />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-5 overflow-y-auto" aria-label="Navigation principale">
+        <nav className={`flex-1 space-y-4 overflow-y-auto ${collapsed ? 'px-2' : 'px-3'}`} aria-label="Navigation principale">
           {groups.map((group) => {
             const items = group.items.filter((item) => user && item.roles.includes(user.role))
             if (items.length === 0) return null
             return (
               <div key={group.label}>
-                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted/80">{group.label}</p>
-                <ul className="space-y-0.5">
+                {!collapsed ? (
+                  <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-brand-700/70">
+                    {group.label}
+                  </p>
+                ) : (
+                  <div className="mx-auto mb-2 h-px w-6 bg-brand-200" />
+                )}
+                <ul className={`relative space-y-0.5 ${collapsed ? '' : 'ml-2 border-l border-brand-200 pl-3'}`}>
                   {items.map((item) => (
-                    <li key={item.to}>
+                    <li
+                      key={item.to}
+                      className={collapsed ? '' : 'relative before:absolute before:-left-3 before:top-1/2 before:h-px before:w-3 before:bg-brand-200'}
+                    >
                       <NavLink
                         to={item.to}
                         onClick={() => setSidebarOpen(false)}
+                        title={item.label}
                         className={({ isActive }) =>
                           `flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors ${
-                            isActive ? 'bg-brand-50 text-brand-700' : 'text-muted hover:bg-canvas hover:text-ink'
+                            collapsed ? 'justify-center' : ''
+                          } ${
+                            isActive
+                              ? 'bg-brand-500 text-white shadow-[0_6px_16px_rgba(196,85,31,0.22)]'
+                              : 'text-brand-900/75 hover:bg-white hover:text-brand-800'
                           }`
                         }
                       >
                         <item.icon size={16} strokeWidth={1.8} />
-                        {item.label}
+                        {!collapsed ? <span>{item.label}</span> : null}
                       </NavLink>
                     </li>
                   ))}
@@ -141,16 +199,47 @@ export function AppLayout() {
           })}
         </nav>
 
-        <div className="mt-4 rounded-xl bg-brand-50 p-3">
-          <p className="text-xs font-semibold text-brand-800">Besoin d’aide ?</p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-brand-700/80">Consultez le guide d’utilisation de SIGIS.</p>
-          <button type="button" className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-700">
-            <LifeBuoy size={13} /> Centre d’aide
-          </button>
+        <div className={`mt-3 border-t border-brand-200 px-3 pb-3 pt-3 ${collapsed ? 'lg:px-2' : ''}`}>
+          <div className={`flex items-center gap-2.5 ${collapsed ? 'justify-center' : ''}`}>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">
+              {initials}
+            </span>
+            {!collapsed ? (
+              <>
+                <div className="min-w-0 flex-1 leading-tight">
+                  <p className="truncate text-xs font-semibold text-brand-900">
+                    {user?.first_name} {user?.last_name}
+                  </p>
+                  <p className="truncate text-[11px] text-brand-700">{user ? roleLabels[user.role] : ''}</p>
+                </div>
+                <NavLink
+                  to="/profile"
+                  aria-label="Paramètres du compte"
+                  title="Paramètres du compte"
+                  className="grid size-7 place-items-center rounded-lg text-brand-700 hover:bg-white"
+                >
+                  <Settings size={15} />
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  aria-label="Se déconnecter"
+                  title="Se déconnecter"
+                  className="grid size-7 place-items-center rounded-lg text-brand-700 hover:bg-white"
+                >
+                  <LogOut size={15} />
+                </button>
+              </>
+            ) : null}
+          </div>
+
+          <div className={`mt-3 flex items-center ${collapsed ? 'justify-center' : 'pl-0.5'}`}>
+            <HelpButton />
+          </div>
         </div>
       </aside>
 
-      <div className="lg:pl-60">
+      <div className={collapsed ? 'lg:pl-[100px]' : 'lg:pl-[272px]'}>
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur md:px-6">
           <button type="button" aria-label="Ouvrir le menu" onClick={() => setSidebarOpen(true)} className="text-muted lg:hidden">
             <Menu size={20} />
@@ -168,7 +257,7 @@ export function AppLayout() {
 
           <div className="ml-auto flex items-center gap-2.5">
             {canSwitchRole && user ? (
-              <label className="hidden items-center gap-1.5 rounded-lg border border-dashed border-brand-200 bg-brand-50 px-2 py-1.5 text-[11px] text-brand-800 sm:flex">
+              <label className="flex items-center gap-1.5 rounded-lg border border-dashed border-brand-200 bg-brand-50 px-2 py-1.5 text-[11px] text-brand-800">
                 Démo
                 <select
                   aria-label="Changer de rôle (mode démo)"
@@ -187,17 +276,6 @@ export function AppLayout() {
               <Bell size={16} />
               <span className="absolute right-2 top-2 size-1.5 rounded-full bg-brand-500" />
             </button>
-
-            <div className="flex items-center gap-2 border-l border-line pl-2.5">
-              <span className="grid size-9 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{initials}</span>
-              <div className="hidden leading-tight sm:block">
-                <p className="text-xs font-semibold text-ink">{user?.first_name} {user?.last_name}</p>
-                <p className="text-[11px] text-muted">{user ? roleLabels[user.role] : ''}</p>
-              </div>
-              <button type="button" onClick={onLogout} aria-label="Se déconnecter" className="ml-1 text-muted hover:text-ink">
-                <LogOut size={16} />
-              </button>
-            </div>
           </div>
         </header>
 

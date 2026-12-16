@@ -90,7 +90,7 @@ export function DashboardView({ data, user }: { data: DashboardPayload; user: Us
           </Suspense>
           <div className="mt-3 flex items-center gap-5 border-t border-line pt-3 text-[11px] text-muted">
             <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-brand-500" /> Inscrits</span>
-            <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-ink" /> Admis</span>
+            <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-sage-500" /> Admis</span>
           </div>
         </Panel>
 

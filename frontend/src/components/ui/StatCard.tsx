@@ -8,6 +8,13 @@ const icons: Record<KpiIcon, typeof Inbox> = {
   book: BookOpen,
 }
 
+const iconTones: Record<KpiIcon, string> = {
+  inbox: 'bg-brand-50 text-brand-700',
+  users: 'bg-sage-50 text-sage-700',
+  file: 'bg-clay-50 text-clay-700',
+  book: 'bg-canvas text-ink',
+}
+
 export function StatCard({ kpi, featured = false }: { kpi: Kpi; featured?: boolean }) {
   const Icon = icons[kpi.icon]
   const TrendIcon = kpi.trend === 'up' ? TrendingUp : TrendingDown
@@ -26,7 +33,7 @@ export function StatCard({ kpi, featured = false }: { kpi: Kpi; featured?: boole
         </span>
         <span
           className={`grid size-7 shrink-0 place-items-center rounded-lg ${
-            featured ? 'bg-white/20 text-white' : 'bg-brand-50 text-brand-600'
+            featured ? 'bg-white/20 text-white' : iconTones[kpi.icon]
           }`}
         >
           <Icon size={15} strokeWidth={1.8} />

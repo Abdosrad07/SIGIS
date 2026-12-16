@@ -1,11 +1,11 @@
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Label, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import type { StatusSlice } from '../../types/api'
 
 export function StatusDonut({ data }: { data: StatusSlice[] }) {
   const total = data.reduce((sum, slice) => sum + slice.value, 0)
 
   return (
-    <div className="relative h-[176px] w-full" role="img" aria-label="Répartition des admissions par statut">
+    <div className="h-[176px] w-full" role="img" aria-label="Répartition des admissions par statut">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie
@@ -18,26 +18,30 @@ export function StatusDonut({ data }: { data: StatusSlice[] }) {
             cornerRadius={6}
             stroke="none"
           >
-            {data.map((slice) => (
-              <Cell key={slice.name} fill={slice.fill} />
-            ))}
+            <Label position="center" fill="#26221f" fontSize={22} fontWeight={600} dy={-6}>
+              {total}
+            </Label>
+            <Label position="center" fill="#8d847d" fontSize={11} dy={16}>
+              admissions
+            </Label>
           </Pie>
           <Tooltip
-            contentStyle={{
-              borderRadius: 12,
-              border: '1px solid #f1e8e0',
-              fontSize: 12,
-              boxShadow: '0 8px 24px rgba(28,25,23,0.08)',
+            wrapperStyle={{ zIndex: 30, outline: 'none' }}
+            content={(props) => {
+              if (!props.active || !props.payload?.length) return null
+              const item = props.payload[0]
+              return (
+                <div className="rounded-xl bg-ink px-3 py-2 text-xs text-white shadow-[0_10px_30px_rgba(28,25,23,0.25)]">
+                  <p className="font-semibold">{String(item.name ?? '')}</p>
+                  <p className="mt-0.5 text-white/70">
+                    {String(item.value ?? '')} admissions
+                  </p>
+                </div>
+              )
             }}
           />
         </PieChart>
       </ResponsiveContainer>
-      <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-        <div>
-          <p className="text-2xl font-semibold tracking-tight text-ink">{total}</p>
-          <p className="text-[11px] text-muted">admissions</p>
-        </div>
-      </div>
     </div>
   )
 }
