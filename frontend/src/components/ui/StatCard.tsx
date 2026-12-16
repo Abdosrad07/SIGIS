@@ -18,13 +18,16 @@ const iconTones: Record<KpiIcon, string> = {
 export function StatCard({ kpi, featured = false }: { kpi: Kpi; featured?: boolean }) {
   const Icon = icons[kpi.icon]
   const TrendIcon = kpi.trend === 'up' ? TrendingUp : TrendingDown
+  const trendTone = kpi.trend === 'up'
+    ? featured ? 'text-emerald-100' : 'text-emerald-500'
+    : featured ? 'text-rose-100' : 'text-rose-500'
 
   return (
     <article
-      className={`relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-shadow hover:shadow-md ${
+      className={`relative flex min-h-[152px] flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-shadow duration-300 ${
         featured
-          ? 'border-brand-500 bg-brand-500 text-white shadow-[0_8px_20px_rgba(249,138,78,0.25)]'
-          : 'border-line bg-white text-ink'
+          ? 'border-brand-500 bg-brand-500 text-white shadow-[0_8px_20px_rgba(249,138,78,0.25)] hover:shadow-[0_20px_44px_-12px_rgba(249,138,78,0.38)]'
+          : 'border-line bg-white text-ink shadow-[0_1px_2px_rgba(28,25,23,0.03)] hover:shadow-[0_20px_44px_-14px_rgba(28,25,23,0.18)]'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -40,11 +43,13 @@ export function StatCard({ kpi, featured = false }: { kpi: Kpi; featured?: boole
         </span>
       </div>
       <div>
-        <p className="text-2xl font-semibold tracking-tight">{kpi.value}</p>
-        <p className={`mt-1 flex items-center gap-1 text-[11px] ${featured ? 'text-white/85' : 'text-muted'}`}>
-          <TrendIcon size={12} strokeWidth={2} />
-          <span className="font-medium">{kpi.delta}</span>
-          <span className={featured ? 'text-white/60' : 'text-muted/70'}>sur la période</span>
+        <p className="text-[32px] font-semibold leading-none tracking-tight">{kpi.value}</p>
+        <p className={`mt-2 flex items-center gap-1 text-xs font-semibold ${trendTone}`}>
+          <TrendIcon size={14} strokeWidth={2.4} />
+          <span>{kpi.delta}</span>
+        </p>
+        <p className={`mt-0.5 text-[11px] ${featured ? 'text-white/60' : 'text-muted/70'}`}>
+          sur la période
         </p>
       </div>
     </article>

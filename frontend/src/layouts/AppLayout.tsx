@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
@@ -80,7 +80,7 @@ export function AppLayout() {
   const navRef = useRef<HTMLElement>(null)
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
 
-  useLayoutEffect(() => {
+  const measureIndicator = useCallback(() => {
     const nav = navRef.current
     const active = linkRefs.current[location.pathname]
     if (!nav || !active) {
@@ -89,11 +89,28 @@ export function AppLayout() {
     }
     const navBox = nav.getBoundingClientRect()
     const linkBox = active.getBoundingClientRect()
-    setIndicator({
+    const next = {
       top: linkBox.top - navBox.top + nav.scrollTop,
       height: linkBox.height,
-    })
-  }, [location.pathname, user?.role, collapsed, sidebarOpen])
+    }
+    setIndicator((previous) =>
+      previous && previous.top === next.top && previous.height === next.height ? previous : next,
+    )
+  }, [location.pathname])
+
+  useLayoutEffect(() => {
+    measureIndicator()
+    const frame = requestAnimationFrame(measureIndicator)
+    return () => cancelAnimationFrame(frame)
+  }, [measureIndicator, user?.role, collapsed, sidebarOpen])
+
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => measureIndicator())
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [measureIndicator])
 
   const onLogout = async () => {
     await logout()
@@ -116,7 +133,7 @@ export function AppLayout() {
       ) : null}
 
       <aside
-        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[248px] flex-col border-r border-white/10 bg-black text-white transition-[width,transform] duration-200 lg:bottom-3 lg:left-3 lg:top-3 lg:rounded-3xl lg:border ${
+        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[248px] flex-col border-r border-white/10 bg-black text-white transition-transform duration-200 lg:bottom-3 lg:left-3 lg:top-3 lg:rounded-3xl lg:border ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 ${collapsed ? 'lg:w-[76px]' : 'lg:w-[248px]'}`}
       >
