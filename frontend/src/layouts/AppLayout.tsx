@@ -1,11 +1,9 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
   BookOpen,
   CalendarCheck,
-  ChevronsLeft,
-  ChevronsRight,
   ClipboardList,
   FileCheck2,
   FileText,
@@ -13,6 +11,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Users,
@@ -32,6 +32,8 @@ interface NavItem {
 const everyone: Role[] = ['ADMIN', 'PERSONNEL', 'ENSEIGNANT', 'ETUDIANT']
 const staff: Role[] = ['ADMIN', 'PERSONNEL']
 const staffAndTeacher: Role[] = ['ADMIN', 'PERSONNEL', 'ENSEIGNANT']
+
+const solid = { fill: 'currentColor', strokeWidth: 1.5 } as const
 
 const groups: { label: string; items: NavItem[] }[] = [
   {
@@ -71,8 +73,27 @@ const roleLabels: Record<Role, string> = {
 export function AppLayout() {
   const { user, logout, setRole, canSwitchRole } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
+
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const active = linkRefs.current[location.pathname]
+    if (!nav || !active) {
+      setIndicator(null)
+      return
+    }
+    const navBox = nav.getBoundingClientRect()
+    const linkBox = active.getBoundingClientRect()
+    setIndicator({
+      top: linkBox.top - navBox.top + nav.scrollTop,
+      height: linkBox.height,
+    })
+  }, [location.pathname, user?.role, collapsed, sidebarOpen])
 
   const onLogout = async () => {
     await logout()
@@ -106,7 +127,7 @@ export function AppLayout() {
             className={`flex items-center gap-2 text-base font-semibold text-white ${collapsed ? 'lg:justify-center' : ''}`}
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-500 text-white">
-              <GraduationCap size={18} />
+              <GraduationCap size={18} {...solid} />
             </span>
             {!collapsed ? <span>SIGIS</span> : null}
           </NavLink>
@@ -117,7 +138,7 @@ export function AppLayout() {
             onClick={() => setCollapsed((value) => !value)}
             className="hidden size-7 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white lg:grid"
           >
-            {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+            {collapsed ? <PanelLeftOpen size={17} strokeWidth={2} /> : <PanelLeftClose size={17} strokeWidth={2} />}
           </button>
 
           <button
@@ -126,11 +147,25 @@ export function AppLayout() {
             onClick={() => setSidebarOpen(false)}
             className="text-white/70 hover:text-white lg:hidden"
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} />
           </button>
         </div>
 
-        <nav className={`flex-1 space-y-4 overflow-y-auto ${collapsed ? 'px-2' : 'px-3'}`} aria-label="Navigation principale">
+        <nav
+          ref={navRef}
+          className={`relative flex flex-1 flex-col gap-4 overflow-y-auto ${collapsed ? 'px-2' : 'px-3'}`}
+          aria-label="Navigation principale"
+        >
+          {indicator ? (
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute z-0 rounded-xl border border-white/20 bg-gradient-to-r from-brand-600 to-brand-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-[top,height] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed ? 'left-2 right-2' : 'left-[30px] right-3'
+              }`}
+              style={{ top: indicator.top, height: indicator.height }}
+            />
+          ) : null}
+
           {groups.map((group) => {
             const items = group.items.filter((item) => user && item.roles.includes(user.role))
             if (items.length === 0) return null
@@ -150,21 +185,28 @@ export function AppLayout() {
                       className={collapsed ? '' : 'relative before:absolute before:-left-3 before:top-1/2 before:h-px before:w-3 before:bg-white/20'}
                     >
                       <NavLink
+                        ref={(node) => {
+                          linkRefs.current[item.to] = node
+                        }}
                         to={item.to}
                         onClick={() => setSidebarOpen(false)}
                         title={item.label}
                         className={({ isActive }) =>
-                          `flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                          `relative z-10 flex items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors ${
                             collapsed ? 'justify-center' : ''
-                          } ${
-                            isActive
-                              ? 'bg-brand-500 text-white'
-                              : 'text-white/70 hover:bg-white/10 hover:text-white'
-                          }`
+                          } ${isActive ? 'text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`
                         }
                       >
-                        <item.icon size={16} strokeWidth={1.8} />
-                        {!collapsed ? <span>{item.label}</span> : null}
+                        {({ isActive }) => (
+                          <>
+                            <item.icon
+                              size={16}
+                              fill={isActive ? 'currentColor' : 'none'}
+                              strokeWidth={isActive ? 1.5 : 2}
+                            />
+                            {!collapsed ? <span>{item.label}</span> : null}
+                          </>
+                        )}
                       </NavLink>
                     </li>
                   ))}
@@ -193,7 +235,7 @@ export function AppLayout() {
                   title="Paramètres du compte"
                   className="grid size-7 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
                 >
-                  <Settings size={15} />
+                  <Settings size={15} {...solid} />
                 </NavLink>
                 <button
                   type="button"
@@ -202,7 +244,7 @@ export function AppLayout() {
                   title="Se déconnecter"
                   className="grid size-7 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
                 >
-                  <LogOut size={15} />
+                  <LogOut size={15} {...solid} />
                 </button>
               </>
             ) : null}
@@ -211,13 +253,13 @@ export function AppLayout() {
       </aside>
 
       <div className={collapsed ? 'lg:pl-[100px]' : 'lg:pl-[272px]'}>
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-3 z-20 mx-3 mt-3 flex h-16 items-center gap-3 rounded-2xl border border-line bg-white/90 px-4 shadow-[0_8px_30px_rgba(28,25,23,0.06)] backdrop-blur-xl md:mx-6">
           <button type="button" aria-label="Ouvrir le menu" onClick={() => setSidebarOpen(true)} className="text-muted lg:hidden">
-            <Menu size={20} />
+            <Menu size={20} strokeWidth={2} />
           </button>
 
           <label className="relative hidden max-w-xs flex-1 md:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={15} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={15} {...solid} />
             <input
               type="search"
               placeholder="Rechercher un étudiant, une admission…"
@@ -244,7 +286,7 @@ export function AppLayout() {
             ) : null}
 
             <button type="button" aria-label="Notifications" className="relative grid size-9 place-items-center rounded-xl border border-line text-muted hover:text-ink">
-              <Bell size={16} />
+              <Bell size={16} {...solid} />
               <span className="absolute right-2 top-2 size-1.5 rounded-full bg-brand-500" />
             </button>
           </div>
