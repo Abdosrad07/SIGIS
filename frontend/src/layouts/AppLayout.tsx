@@ -6,7 +6,6 @@ import {
   CalendarCheck,
   ChevronsLeft,
   ChevronsRight,
-  CircleHelp,
   ClipboardList,
   FileCheck2,
   FileText,
@@ -60,10 +59,6 @@ const groups: { label: string; items: NavItem[] }[] = [
       { to: '/my-grades', label: 'Mes notes', icon: FileCheck2, roles: ['ETUDIANT'] },
     ],
   },
-  {
-    label: 'Paramètres',
-    items: [{ to: '/profile', label: 'Mon profil', icon: Settings, roles: everyone }],
-  },
 ]
 
 const roleLabels: Record<Role, string> = {
@@ -71,26 +66,6 @@ const roleLabels: Record<Role, string> = {
   PERSONNEL: 'Personnel',
   ENSEIGNANT: 'Enseignant',
   ETUDIANT: 'Étudiant',
-}
-
-function HelpButton() {
-  return (
-    <span className="group relative inline-flex">
-      <button
-        type="button"
-        aria-label="Besoin d’aide ?"
-        className="grid size-6 place-items-center rounded-full border border-brand-200 bg-white/70 text-brand-700 transition-colors hover:bg-white"
-      >
-        <CircleHelp size={13} strokeWidth={1.9} />
-      </button>
-      <span
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-      >
-        Besoin d’aide ?
-      </span>
-    </span>
-  )
 }
 
 export function AppLayout() {
@@ -120,7 +95,7 @@ export function AppLayout() {
       ) : null}
 
       <aside
-        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[248px] flex-col border-r border-brand-200 bg-brand-50 transition-[width,transform] duration-200 lg:bottom-3 lg:left-3 lg:top-3 lg:rounded-3xl lg:border lg:shadow-[0_12px_40px_rgba(196,85,31,0.14)] ${
+        className={`fixed bottom-0 left-0 top-0 z-40 flex w-[248px] flex-col border-r border-white/10 bg-black text-white transition-[width,transform] duration-200 lg:bottom-3 lg:left-3 lg:top-3 lg:rounded-3xl lg:border ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } lg:translate-x-0 ${collapsed ? 'lg:w-[76px]' : 'lg:w-[248px]'}`}
       >
@@ -128,7 +103,7 @@ export function AppLayout() {
           <NavLink
             to="/dashboard"
             onClick={() => setSidebarOpen(false)}
-            className={`flex items-center gap-2 text-base font-semibold text-brand-900 ${collapsed ? 'lg:justify-center' : ''}`}
+            className={`flex items-center gap-2 text-base font-semibold text-white ${collapsed ? 'lg:justify-center' : ''}`}
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-500 text-white">
               <GraduationCap size={18} />
@@ -140,7 +115,7 @@ export function AppLayout() {
             type="button"
             aria-label={collapsed ? 'Déployer le menu' : 'Réduire le menu'}
             onClick={() => setCollapsed((value) => !value)}
-            className="hidden size-7 place-items-center rounded-lg text-brand-700 hover:bg-white lg:grid"
+            className="hidden size-7 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white lg:grid"
           >
             {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
           </button>
@@ -149,7 +124,7 @@ export function AppLayout() {
             type="button"
             aria-label="Fermer le menu"
             onClick={() => setSidebarOpen(false)}
-            className="text-brand-700 lg:hidden"
+            className="text-white/70 hover:text-white lg:hidden"
           >
             <X size={18} />
           </button>
@@ -162,17 +137,17 @@ export function AppLayout() {
             return (
               <div key={group.label}>
                 {!collapsed ? (
-                  <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-brand-700/70">
+                  <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-white/45">
                     {group.label}
                   </p>
                 ) : (
-                  <div className="mx-auto mb-2 h-px w-6 bg-brand-200" />
+                  <div className="mx-auto mb-2 h-px w-6 bg-white/20" />
                 )}
-                <ul className={`relative space-y-0.5 ${collapsed ? '' : 'ml-2 border-l border-brand-200 pl-3'}`}>
+                <ul className={`relative space-y-0.5 ${collapsed ? '' : 'ml-2 border-l border-white/20 pl-3'}`}>
                   {items.map((item) => (
                     <li
                       key={item.to}
-                      className={collapsed ? '' : 'relative before:absolute before:-left-3 before:top-1/2 before:h-px before:w-3 before:bg-brand-200'}
+                      className={collapsed ? '' : 'relative before:absolute before:-left-3 before:top-1/2 before:h-px before:w-3 before:bg-white/20'}
                     >
                       <NavLink
                         to={item.to}
@@ -183,8 +158,8 @@ export function AppLayout() {
                             collapsed ? 'justify-center' : ''
                           } ${
                             isActive
-                              ? 'bg-brand-500 text-white shadow-[0_6px_16px_rgba(196,85,31,0.22)]'
-                              : 'text-brand-900/75 hover:bg-white hover:text-brand-800'
+                              ? 'bg-brand-500 text-white'
+                              : 'text-white/70 hover:bg-white/10 hover:text-white'
                           }`
                         }
                       >
@@ -199,24 +174,24 @@ export function AppLayout() {
           })}
         </nav>
 
-        <div className={`mt-3 border-t border-brand-200 px-3 pb-3 pt-3 ${collapsed ? 'lg:px-2' : ''}`}>
+        <div className={`mt-3 border-t border-white/10 px-3 pb-4 pt-3 ${collapsed ? 'lg:px-2' : ''}`}>
           <div className={`flex items-center gap-2.5 ${collapsed ? 'justify-center' : ''}`}>
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[11px] font-semibold text-black">
               {initials}
             </span>
             {!collapsed ? (
               <>
                 <div className="min-w-0 flex-1 leading-tight">
-                  <p className="truncate text-xs font-semibold text-brand-900">
+                  <p className="truncate text-xs font-semibold text-white">
                     {user?.first_name} {user?.last_name}
                   </p>
-                  <p className="truncate text-[11px] text-brand-700">{user ? roleLabels[user.role] : ''}</p>
+                  <p className="truncate text-[11px] text-white/55">{user ? roleLabels[user.role] : ''}</p>
                 </div>
                 <NavLink
                   to="/profile"
                   aria-label="Paramètres du compte"
                   title="Paramètres du compte"
-                  className="grid size-7 place-items-center rounded-lg text-brand-700 hover:bg-white"
+                  className="grid size-7 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
                 >
                   <Settings size={15} />
                 </NavLink>
@@ -225,16 +200,12 @@ export function AppLayout() {
                   onClick={onLogout}
                   aria-label="Se déconnecter"
                   title="Se déconnecter"
-                  className="grid size-7 place-items-center rounded-lg text-brand-700 hover:bg-white"
+                  className="grid size-7 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
                 >
                   <LogOut size={15} />
                 </button>
               </>
             ) : null}
-          </div>
-
-          <div className={`mt-3 flex items-center ${collapsed ? 'justify-center' : 'pl-0.5'}`}>
-            <HelpButton />
           </div>
         </div>
       </aside>
