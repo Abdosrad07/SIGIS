@@ -1,145 +1,75 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { LoaderCircle, UserRound } from 'lucide-react'
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from 'react-router-dom'
+import { PlaceholderPage } from './pages/PlaceholderPage'
+import { AppLayout } from './layouts/AppLayout'
+import { AuthProvider } from './context/AuthProvider'
+import { useAuth } from './context/useAuth'
+import { DashboardPage } from './pages/DashboardPage'
+import { LoginPage } from './pages/LoginPage'
 
-function Dashboard() {
-  return (
-    <main className="sigis-page">
-      <h1>Tableau de bord SIGIS</h1>
-      <p>Plateforme de gestion des inscriptions et de la scolarité.</p>
-      <div className="sigis-grid">
-        <article><strong>Admissions</strong><span>12</span></article>
-        <article><strong>Étudiants</strong><span>248</span></article>
-        <article><strong>Documents en attente</strong><span>7</span></article>
+function RequireAuth() {
+  const { user, status } = useAuth()
+  const location = useLocation()
+
+  if (status === 'loading') {
+    return (
+      <div className="grid min-h-screen place-items-center bg-canvas text-muted">
+        <LoaderCircle className="animate-spin" size={22} aria-label="Chargement" />
       </div>
-    </main>
-  )
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  }
+
+  return <Outlet />
 }
 
+const placeholder = (title: string, description: string, icon: typeof UserRound) => ({
+  element: <PlaceholderPage title={title} description={description} icon={icon} />,
+})
+
+const router = createBrowserRouter([
+  { path: '/', element: <Navigate to="/dashboard" replace /> },
+  { path: '/login', element: <LoginPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/dashboard', element: <DashboardPage /> },
+          { path: '/admissions', ...placeholder('Admissions', 'Suivi des demandes d’admission et validation des statuts.', UserRound) },
+          { path: '/students', ...placeholder('Étudiants', 'Fiches étudiants, matricules et dossiers scolaires.', UserRound) },
+          { path: '/documents', ...placeholder('Documents', 'Pièces administratives téléversées et à valider.', UserRound) },
+          { path: '/teaching-units', ...placeholder('Unités d’enseignement', 'Catalogue des UE, crédits et responsables.', UserRound) },
+          { path: '/enrollments', ...placeholder('Inscriptions', 'Inscriptions des étudiants par année académique.', UserRound) },
+          { path: '/grades', ...placeholder('Notes', 'Saisie et consultation des notes sur une échelle 0–20.', UserRound) },
+          { path: '/transcripts', ...placeholder('Relevés', 'Relevés académiques et moyennes pondérées.', UserRound) },
+          { path: '/my-admission', ...placeholder('Mon admission', 'Suivi de votre demande d’admission.', UserRound) },
+          { path: '/my-documents', ...placeholder('Mes documents', 'Vos pièces administratives et leur statut.', UserRound) },
+          { path: '/my-enrollments', ...placeholder('Mes inscriptions', 'Vos unités d’enseignement par année.', UserRound) },
+          { path: '/my-grades', ...placeholder('Mes notes', 'Vos notes et votre moyenne générale.', UserRound) },
+          { path: '/profile', ...placeholder('Mon profil', 'Informations personnelles et préférences du compte.', UserRound) },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Navigate to="/dashboard" replace /> },
+])
+
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <BrowserRouter>
-      <nav className="sigis-nav">
-        <strong>SIGIS</strong>
-        <Link to="/dashboard">Tableau de bord</Link>
-      </nav>
-      <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="*" element={<Dashboard />} />
-      </Routes>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </BrowserRouter>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   )
 }
 

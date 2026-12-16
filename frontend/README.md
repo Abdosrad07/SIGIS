@@ -1,75 +1,64 @@
-# React + TypeScript + Vite
+# Frontend SIGIS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application React + TypeScript pour la gestion des admissions et de la scolarité.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+React 19, TypeScript 6, Vite 8, React Router 7, Axios, Tailwind CSS 4, Recharts 3, Lucide, Vitest.
+Les données de développement sont servies par un middleware Vite (`mockApiPlugin`) qui respecte le contrat API.
 
-## React Compiler
+## Démarrage
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Le serveur Vite tourne sur `http://localhost:5173`. Les mocks sont actifs par défaut
+(`VITE_USE_MOCK_API=true`) : aucune API n'est nécessaire pour développer l'interface.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Bascule sur le backend réel
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+# backend/
+python manage.py runserver
+```
 
+Dans `frontend/.env` :
+
+```dotenv
+VITE_USE_MOCK_API=false
+VITE_API_BASE_URL=/api/v1
+```
+
+Le proxy Vite (`/api` → `http://127.0.0.1:8000`) garde les requêtes sur la même origine :
+les cookies de session Django et le jeton CSRF sont ainsi transmis correctement.
+
+## Structure
+
+```
+src/
+├── api.ts              client Axios + normalisation des erreurs du contrat
+├── config.ts           variables d'environnement
+├── types/api.ts        types partagés (enveloppe, erreurs, entités)
+├── services/           appels API par domaine
+├── mocks/              fixtures partagées entre le middleware Vite et les tests
+├── context/            session et rôle courant
+├── layouts/            coquille navigante (sidebar + en-tête)
+├── components/         composants d'interface et graphiques
+└── pages/              écrans routés
+```
+
+## Rôles
+
+`ADMIN`, `PERSONNEL`, `ENSEIGNANT`, `ETUDIANT`. En mode mock, un sélecteur dans l'en-tête
+permet de changer de rôle pour vérifier la navigation et les indicateurs affichés.
+
+## Vérifications
+
+```powershell
+npm run lint
+npm run test
+npm run build
 ```
