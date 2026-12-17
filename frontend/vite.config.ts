@@ -3,7 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { dashboardFixture, demoUser } from './src/mocks/fixtures.ts'
+import { academicYears, admissionsFixture, dashboardFixture, demoUser, usersByRole } from './src/mocks/fixtures.ts'
+import type { Admission, AdmissionStatus } from './src/types/api.ts'
 
 function respond(res: ServerResponse, data: unknown, status = 200) {
   res.statusCode = status
@@ -28,7 +29,16 @@ async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> 
   }
 }
 
+const statusTransitions: Record<AdmissionStatus, AdmissionStatus[]> = {
+  DRAFT: ['SUBMITTED'],
+  SUBMITTED: ['ACCEPTED', 'REJECTED'],
+  ACCEPTED: [],
+  REJECTED: [],
+}
+
 function mockApiPlugin(): Plugin {
+  const admissions: Admission[] = admissionsFixture.map((item) => ({ ...item }))
+
   return {
     name: 'sigis-mock-api',
     configureServer(server) {
@@ -72,21 +82,103 @@ function mockApiPlugin(): Plugin {
         }
 
         if (path === '/api/v1/admissions/' && method === 'GET') {
+          let list = [...admissions]
+
+          const applicant = url.searchParams.get('applicant')
+          if (applicant) list = list.filter((item) => String(item.applicant) === applicant)
+
           const status = url.searchParams.get('status')
-          const data = dashboardFixture.activities.map((activity, index) => ({
-            id: index + 1,
-            applicant_name: activity.student,
-            academic_year: dashboardFixture.period,
-            status: status ?? activity.status,
-            submitted_at: activity.date,
-          }))
+          if (status && status !== 'ALL') list = list.filter((item) => item.status === status)
+
+          const academicYear = url.searchParams.get('academic_year')
+          if (academicYear && academicYear !== 'ALL') {
+            list = list.filter((item) => item.academic_year === academicYear)
+          }
+
+          const query = url.searchParams.get('q')?.toLowerCase()
+          if (query) {
+            list = list.filter((item) =>
+              item.applicant_name.toLowerCase().includes(query) || String(item.id).includes(query),
+            )
+          }
+
+          list.sort((a, b) => b.id - a.id)
+
+          const page = Math.max(1, Number(url.searchParams.get('page') ?? 1))
+          const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get('page_size') ?? 6)))
+          const start = (page - 1) * pageSize
+          const data = list.slice(start, start + pageSize)
+
           respond(res, {
             success: true,
             data,
             meta: {
-              pagination: { count: data.length, page: 1, page_size: 20, next: null, previous: null },
+              pagination: {
+                count: list.length,
+                page,
+                page_size: pageSize,
+                next: start + pageSize < list.length ? page + 1 : null,
+                previous: page > 1 ? page - 1 : null,
+              },
             },
           })
+          return
+        }
+
+        if (path === '/api/v1/admissions/' && method === 'POST') {
+          const body = await readBody(req)
+          const academicYear = String(body.academic_year ?? '')
+          const applicantId = Number(body.applicant ?? demoUser.id)
+          if (!academicYears.includes(academicYear)) {
+            errorResponse(res, 400, 'VALIDATION_ERROR', 'Année académique invalide.')
+            return
+          }
+          if (admissions.some((item) => item.applicant === applicantId && item.academic_year === academicYear)) {
+            errorResponse(res, 409, 'CONFLICT', 'Vous avez déjà une admission pour cette année académique.')
+            return
+          }
+          const applicant = Object.values(usersByRole).find((item) => item.id === applicantId) ?? demoUser
+          const created: Admission = {
+            id: Math.max(...admissions.map((item) => item.id)) + 1,
+            applicant: applicantId,
+            applicant_name: `${applicant.first_name} ${applicant.last_name}`,
+            academic_year: academicYear,
+            status: 'DRAFT',
+            submitted_at: null,
+            created_at: new Date().toISOString(),
+          }
+          admissions.unshift(created)
+          respond(res, { success: true, data: created, meta: {} }, 201)
+          return
+        }
+
+        const detailMatch = path.match(/^\/api\/v1\/admissions\/(\d+)\/$/)
+        if (detailMatch && method === 'GET') {
+          const admission = admissions.find((item) => item.id === Number(detailMatch[1]))
+          if (!admission) {
+            errorResponse(res, 404, 'NOT_FOUND', 'Admission introuvable.')
+            return
+          }
+          respond(res, { success: true, data: admission, meta: {} })
+          return
+        }
+
+        const statusMatch = path.match(/^\/api\/v1\/admissions\/(\d+)\/status\/$/)
+        if (statusMatch && method === 'PATCH') {
+          const admission = admissions.find((item) => item.id === Number(statusMatch[1]))
+          if (!admission) {
+            errorResponse(res, 404, 'NOT_FOUND', 'Admission introuvable.')
+            return
+          }
+          const body = await readBody(req)
+          const nextStatus = String(body.status ?? '') as AdmissionStatus
+          if (!statusTransitions[admission.status].includes(nextStatus)) {
+            errorResponse(res, 400, 'INVALID_TRANSITION', 'Transition de statut interdite.')
+            return
+          }
+          admission.status = nextStatus
+          if (nextStatus === 'SUBMITTED') admission.submitted_at = new Date().toISOString()
+          respond(res, { success: true, data: admission, meta: {} })
           return
         }
 

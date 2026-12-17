@@ -1,6 +1,6 @@
 import axios, { type AxiosError } from 'axios'
 import { API_BASE_URL } from './config'
-import { ApiError, type ApiErrorBody, type ApiResponse } from './types/api'
+import { ApiError, type ApiErrorBody, type ApiResponse, type Pagination } from './types/api'
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -48,4 +48,12 @@ export async function post<T>(url: string, body?: unknown): Promise<T> {
 export async function patch<T>(url: string, body?: unknown): Promise<T> {
   const { data } = await api.patch<ApiResponse<T>>(url, body)
   return data.data
+}
+
+export async function getPaginated<T>(
+  url: string,
+  params?: Record<string, unknown>,
+): Promise<{ items: T[]; pagination: Pagination | undefined }> {
+  const { data } = await api.get<ApiResponse<T[]>>(url, { params })
+  return { items: data.data, pagination: data.meta.pagination }
 }

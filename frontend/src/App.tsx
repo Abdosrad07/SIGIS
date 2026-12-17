@@ -6,6 +6,7 @@ import {
   RouterProvider,
   useLocation,
 } from 'react-router-dom'
+import { AdmissionsPage } from './pages/AdmissionsPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { AppLayout } from './layouts/AppLayout'
 import { AuthProvider } from './context/AuthProvider'
@@ -46,7 +47,7 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/dashboard', element: <DashboardPage /> },
-          { path: '/admissions', ...placeholder('Admissions', 'Suivi des demandes d’admission et validation des statuts.', UserRound) },
+          { path: '/admissions', element: <AdmissionsPage /> },
           { path: '/students', ...placeholder('Étudiants', 'Fiches étudiants, matricules et dossiers scolaires.', UserRound) },
           { path: '/documents', ...placeholder('Documents', 'Pièces administratives téléversées et à valider.', UserRound) },
           { path: '/teaching-units', ...placeholder('Unités d’enseignement', 'Catalogue des UE, crédits et responsables.', UserRound) },

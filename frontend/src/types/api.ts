@@ -61,6 +61,26 @@ export interface User {
 
 export type AdmissionStatus = 'DRAFT' | 'SUBMITTED' | 'ACCEPTED' | 'REJECTED'
 
+export interface Admission {
+  id: number
+  applicant: number
+  applicant_name: string
+  academic_year: string
+  academic_year_label?: string
+  status: AdmissionStatus
+  submitted_at: string | null
+  created_at: string
+}
+
+export interface AdmissionFilters {
+  page?: number
+  page_size?: number
+  status?: AdmissionStatus | ''
+  academic_year?: string
+  q?: string
+  applicant?: number
+}
+
 export type KpiIcon = 'inbox' | 'users' | 'file' | 'book'
 
 export interface Kpi {

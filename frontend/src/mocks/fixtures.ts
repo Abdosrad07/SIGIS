@@ -1,4 +1,4 @@
-import type { DashboardPayload, User } from '../types/api.ts'
+import type { Admission, DashboardPayload, User } from '../types/api.ts'
 
 export const demoUser: User = {
   id: 1,
@@ -14,7 +14,7 @@ export const usersByRole: Record<User['role'], User> = {
   ADMIN: demoUser,
   PERSONNEL: { ...demoUser, id: 2, username: 'scolarite.sigis', first_name: 'Marie', role: 'PERSONNEL' },
   ENSEIGNANT: { ...demoUser, id: 3, username: 'enseignant.sigis', first_name: 'Paul', role: 'ENSEIGNANT' },
-  ETUDIANT: { ...demoUser, id: 4, username: 'etudiant.sigis', first_name: 'Léa', role: 'ETUDIANT' },
+  ETUDIANT: { ...demoUser, id: 4, username: 'etudiant.sigis', first_name: 'Léa', last_name: 'Ndongo', role: 'ETUDIANT' },
 }
 
 const adminKpis = [
@@ -36,6 +36,23 @@ const teacherKpis = [
   { key: 'students', label: 'Étudiants à évaluer', value: '86', delta: '+12', trend: 'up' as const, icon: 'users' as const },
   { key: 'grades', label: 'Notes à saisir', value: '18', delta: '-6%', trend: 'down' as const, icon: 'file' as const },
   { key: 'average', label: 'Moyenne de mes UE', value: '12,80', delta: '+0,4 pt', trend: 'up' as const, icon: 'inbox' as const },
+]
+
+export const academicYears = ['2026-2027', '2025-2026', '2024-2025']
+
+export const admissionsFixture: Admission[] = [
+  { id: 101, applicant: 4, applicant_name: 'Léa Ndongo', academic_year: '2026-2027', status: 'DRAFT', submitted_at: null, created_at: '2026-12-14T09:20:00Z' },
+  { id: 102, applicant: 1, applicant_name: 'Awa Mballa', academic_year: '2026-2027', status: 'SUBMITTED', submitted_at: '2026-12-15T10:12:00Z', created_at: '2026-12-12T14:05:00Z' },
+  { id: 103, applicant: 2, applicant_name: 'Marie Fotso', academic_year: '2026-2027', status: 'SUBMITTED', submitted_at: '2026-12-16T08:40:00Z', created_at: '2026-12-13T11:30:00Z' },
+  { id: 104, applicant: 3, applicant_name: 'Paul Essomba', academic_year: '2026-2027', status: 'ACCEPTED', submitted_at: '2026-11-28T16:00:00Z', created_at: '2026-11-20T10:00:00Z' },
+  { id: 105, applicant: 5, applicant_name: 'Serge Ngando', academic_year: '2026-2027', status: 'REJECTED', submitted_at: '2026-11-25T13:15:00Z', created_at: '2026-11-18T09:00:00Z' },
+  { id: 106, applicant: 6, applicant_name: 'Chantal Biya', academic_year: '2026-2027', status: 'DRAFT', submitted_at: null, created_at: '2026-12-16T15:45:00Z' },
+  { id: 107, applicant: 7, applicant_name: 'Hervé Mbarga', academic_year: '2025-2026', status: 'SUBMITTED', submitted_at: '2025-12-10T07:50:00Z', created_at: '2025-12-08T12:00:00Z' },
+  { id: 108, applicant: 8, applicant_name: 'Nadia Tchoumi', academic_year: '2025-2026', status: 'ACCEPTED', submitted_at: '2025-11-02T09:30:00Z', created_at: '2025-10-28T10:00:00Z' },
+  { id: 109, applicant: 9, applicant_name: 'Roger Nkoulou', academic_year: '2025-2026', status: 'ACCEPTED', submitted_at: '2025-11-12T14:20:00Z', created_at: '2025-11-05T08:00:00Z' },
+  { id: 110, applicant: 10, applicant_name: 'Esther Mvogo', academic_year: '2025-2026', status: 'REJECTED', submitted_at: '2025-11-18T11:00:00Z', created_at: '2025-11-10T09:00:00Z' },
+  { id: 111, applicant: 4, applicant_name: 'Léa Ndongo', academic_year: '2025-2026', status: 'ACCEPTED', submitted_at: '2025-11-20T10:00:00Z', created_at: '2025-11-12T09:00:00Z' },
+  { id: 112, applicant: 11, applicant_name: 'Bruno Essono', academic_year: '2024-2025', status: 'ACCEPTED', submitted_at: '2024-11-15T10:00:00Z', created_at: '2024-11-01T09:00:00Z' },
 ]
 
 export const dashboardFixture: DashboardPayload = {
