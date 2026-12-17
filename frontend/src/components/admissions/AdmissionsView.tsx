@@ -1,9 +1,13 @@
 import {
+  ArrowDown,
+  ArrowDownUp,
+  ArrowUp,
   BadgeCheck,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Hash,
   Plus,
   RotateCcw,
   Search,
@@ -82,7 +86,22 @@ export function AdmissionsView({
 }: AdmissionsViewProps) {
   const page = pagination?.page ?? 1
   const totalPages = Math.max(1, Math.ceil((pagination?.count ?? 0) / (pagination?.page_size ?? 6)))
-  const hasFilters = Boolean(filters.q || filters.status || filters.academic_year)
+  const hasFilters = Boolean(filters.q || filters.status || filters.academic_year || filters.sort)
+  const sortedByDate = filters.sort === 'submitted_at'
+  const sortIcon = !sortedByDate ? (
+    <ArrowDownUp size={12} strokeWidth={2} className="opacity-50" />
+  ) : filters.order === 'asc' ? (
+    <ArrowUp size={12} strokeWidth={2.2} />
+  ) : (
+    <ArrowDown size={12} strokeWidth={2.2} />
+  )
+
+  const toggleDateSort = () => {
+    onChange({
+      sort: 'submitted_at',
+      order: sortedByDate && filters.order === 'asc' ? 'desc' : 'asc',
+    })
+  }
 
   return (
     <div className="space-y-5">
@@ -170,10 +189,13 @@ export function AdmissionsView({
 
       <section className="overflow-hidden rounded-2xl border border-line bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-xs">
+          <table className="w-full min-w-[720px] text-left text-xs">
             <thead className="bg-canvas text-[11px] uppercase tracking-wide text-muted">
               <tr>
-                <th className="px-5 py-3 font-medium">
+                <th className="px-4 py-3 font-medium">
+                  <span className="inline-flex items-center gap-2"><Hash size={13} strokeWidth={2} /> Réf.</span>
+                </th>
+                <th className="px-4 py-3 font-medium">
                   <span className="inline-flex items-center gap-2"><UserRound size={13} strokeWidth={2} /> Candidat</span>
                 </th>
                 <th className="px-4 py-3 font-medium">
@@ -183,14 +205,25 @@ export function AdmissionsView({
                   <span className="inline-flex items-center gap-2"><BadgeCheck size={13} strokeWidth={2} /> Statut</span>
                 </th>
                 <th className="px-4 py-3 font-medium">
-                  <span className="inline-flex items-center gap-2"><Clock3 size={13} strokeWidth={2} /> Soumise le</span>
+                  <button
+                    type="button"
+                    onClick={toggleDateSort}
+                    aria-label="Trier par date de soumission"
+                    className={`inline-flex items-center gap-1.5 transition-colors hover:text-ink ${
+                      sortedByDate ? 'text-ink' : ''
+                    }`}
+                  >
+                    <Clock3 size={13} strokeWidth={2} />
+                    Soumise le
+                    {sortIcon}
+                  </button>
                 </th>
               </tr>
             </thead>
             <tbody>
               {admissions.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-5 py-12 text-center">
+                  <td colSpan={5} className="px-5 py-12 text-center">
                     <p className="text-sm font-medium text-ink">Aucune admission trouvée</p>
                     <p className="mt-1 text-xs text-muted">Essayez de modifier les filtres.</p>
                   </td>
@@ -204,23 +237,31 @@ export function AdmissionsView({
                     .slice(0, 2)
                     .toUpperCase()
                   return (
-                    <tr key={admission.id} className="border-t border-line/70 transition-colors hover:bg-canvas/70">
-                      <td className="px-5 py-3">
-                        <button
-                          type="button"
-                          onClick={() => onSelect(admission)}
-                          aria-label={`Voir l'admission ${admission.id}`}
-                          className="group flex w-full items-center gap-2.5 text-left"
-                        >
-                          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-[10px] font-semibold text-brand-700 transition-colors group-hover:bg-brand-100">
+                    <tr
+                      key={admission.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Voir l'admission ${admission.id}`}
+                      onClick={() => onSelect(admission)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          onSelect(admission)
+                        }
+                      }}
+                      className="group cursor-pointer border-t border-line/70 transition-colors hover:bg-canvas/70 focus:bg-brand-50 focus:outline-none"
+                    >
+                      <td className="px-4 py-3 font-mono text-[11px] text-muted">#{admission.id}</td>
+                      <td className="px-4 py-3">
+                        <span className="flex items-center gap-2.5">
+                          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-[10px] font-semibold text-brand-700">
                             {initials}
                           </span>
-                          <span className="flex items-center gap-2 font-medium text-ink transition-colors group-hover:text-brand-700">
+                          <span className="flex items-center gap-2 font-medium text-ink">
                             {admission.applicant_name}
-                            <span className="text-[11px] font-normal text-muted">#{admission.id}</span>
                             <ChevronRight size={13} strokeWidth={2} className="text-brand-500 opacity-0 transition-opacity group-hover:opacity-100" />
                           </span>
-                        </button>
+                        </span>
                       </td>
                       <td className="px-4 py-3 font-medium text-ink">{admission.academic_year}</td>
                       <td className="px-4 py-3"><AdmissionStatusBadge status={admission.status} /></td>

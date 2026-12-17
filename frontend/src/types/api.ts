@@ -79,6 +79,8 @@ export interface AdmissionFilters {
   academic_year?: string
   q?: string
   applicant?: number
+  sort?: 'submitted_at' | ''
+  order?: 'asc' | 'desc'
 }
 
 export type KpiIcon = 'inbox' | 'users' | 'file' | 'book'

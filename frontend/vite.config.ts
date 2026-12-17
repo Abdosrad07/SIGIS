@@ -102,7 +102,19 @@ function mockApiPlugin(): Plugin {
             )
           }
 
-          list.sort((a, b) => b.id - a.id)
+          if (url.searchParams.get('sort') === 'submitted_at') {
+            const direction = url.searchParams.get('order') === 'asc' ? 1 : -1
+            list.sort((a, b) => {
+              if (!a.submitted_at && !b.submitted_at) return b.id - a.id
+              if (!a.submitted_at) return 1
+              if (!b.submitted_at) return -1
+              return (
+                (new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime()) * direction
+              )
+            })
+          } else {
+            list.sort((a, b) => b.id - a.id)
+          }
 
           const page = Math.max(1, Number(url.searchParams.get('page') ?? 1))
           const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get('page_size') ?? 6)))
