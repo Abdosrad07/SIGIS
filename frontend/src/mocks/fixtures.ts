@@ -1,4 +1,14 @@
-import type { Admission, DashboardPayload, User } from '../types/api.ts'
+import type {
+  Admission,
+  DashboardPayload,
+  Enrollment,
+  Grade,
+  StudentDocument,
+  StudentRecord,
+  TeachingUnit,
+  Transcript,
+  User,
+} from '../types/api.ts'
 
 export const demoUser: User = {
   id: 1,
@@ -53,6 +63,75 @@ export const admissionsFixture: Admission[] = [
   { id: 110, applicant: 10, applicant_name: 'Esther Mvogo', academic_year: '2025-2026', status: 'REJECTED', submitted_at: '2025-11-18T11:00:00Z', created_at: '2025-11-10T09:00:00Z' },
   { id: 111, applicant: 4, applicant_name: 'Léa Ndongo', academic_year: '2025-2026', status: 'ACCEPTED', submitted_at: '2025-11-20T10:00:00Z', created_at: '2025-11-12T09:00:00Z' },
   { id: 112, applicant: 11, applicant_name: 'Bruno Essono', academic_year: '2024-2025', status: 'ACCEPTED', submitted_at: '2024-11-15T10:00:00Z', created_at: '2024-11-01T09:00:00Z' },
+]
+
+export const studentsFixture: StudentRecord[] = [
+  { id: 1, matricule: 'SIGIS-2026-001', first_name: 'Awa', last_name: 'Mballa', email: 'awa.mballa@sigis.cm', academic_year: '2026-2027', documents_count: 4 },
+  { id: 2, matricule: 'SIGIS-2026-002', first_name: 'Marie', last_name: 'Fotso', email: 'marie.fotso@sigis.cm', academic_year: '2026-2027', documents_count: 3 },
+  { id: 3, matricule: 'SIGIS-2026-003', first_name: 'Paul', last_name: 'Essomba', email: 'paul.essomba@sigis.cm', academic_year: '2026-2027', documents_count: 5 },
+  { id: 4, matricule: 'SIGIS-2025-014', first_name: 'Léa', last_name: 'Ndongo', email: 'lea.ndongo@sigis.cm', academic_year: '2025-2026', documents_count: 2 },
+  { id: 5, matricule: 'SIGIS-2025-018', first_name: 'Serge', last_name: 'Ngando', email: 'serge.ngando@sigis.cm', academic_year: '2025-2026', documents_count: 1 },
+  { id: 6, matricule: 'SIGIS-2026-006', first_name: 'Chantal', last_name: 'Biya', email: 'chantal.biya@sigis.cm', academic_year: '2026-2027', documents_count: 2 },
+  { id: 7, matricule: 'SIGIS-2025-021', first_name: 'Hervé', last_name: 'Mbarga', email: 'herve.mbarga@sigis.cm', academic_year: '2025-2026', documents_count: 3 },
+]
+
+export const documentsFixture: StudentDocument[] = [
+  { id: 1, title: 'Acte de naissance', student: 1, student_name: 'Awa Mballa', file_name: 'acte_naissance.pdf', size: 240000, uploaded_at: '2026-12-16T09:00:00Z', status: 'PENDING' },
+  { id: 2, title: 'Diplôme BAC', student: 4, student_name: 'Léa Ndongo', file_name: 'diplome_bac.pdf', size: 510000, uploaded_at: '2026-12-15T14:20:00Z', status: 'PENDING' },
+  { id: 3, title: 'Pièce d’identité', student: 5, student_name: 'Serge Ngando', file_name: 'cni_ngando.jpg', size: 180000, uploaded_at: '2026-12-14T10:30:00Z', status: 'VALIDATED' },
+  { id: 4, title: 'Certificat de résidence', student: 2, student_name: 'Marie Fotso', file_name: 'certificat.pdf', size: 130000, uploaded_at: '2026-12-12T08:00:00Z', status: 'REJECTED' },
+  { id: 5, title: 'Relevé de notes BAC', student: 3, student_name: 'Paul Essomba', file_name: 'releve_bac.pdf', size: 320000, uploaded_at: '2026-12-10T16:00:00Z', status: 'VALIDATED' },
+]
+
+export const teachingUnitsFixture: TeachingUnit[] = [
+  { id: 1, code: 'MATH101', name: 'Mathématiques générales', credits: 4, teacher: 'Paul Essomba' },
+  { id: 2, code: 'INFO201', name: 'Algorithmique et programmation', credits: 5, teacher: 'Marie Fotso' },
+  { id: 3, code: 'DROIT101', name: 'Droit civil', credits: 3, teacher: 'Serge Ngando' },
+  { id: 4, code: 'FRAN101', name: 'Français et communication', credits: 2, teacher: 'Chantal Biya' },
+  { id: 5, code: 'ANG101', name: 'Anglais technique', credits: 2, teacher: 'Hervé Mbarga' },
+]
+
+export const enrollmentsFixture: Enrollment[] = [
+  { id: 1, student: 1, student_name: 'Awa Mballa', teaching_unit: 1, unit_name: 'Mathématiques générales', academic_year: '2026-2027', status: 'ACTIVE' },
+  { id: 2, student: 1, student_name: 'Awa Mballa', teaching_unit: 2, unit_name: 'Algorithmique et programmation', academic_year: '2026-2027', status: 'ACTIVE' },
+  { id: 3, student: 2, student_name: 'Marie Fotso', teaching_unit: 1, unit_name: 'Mathématiques générales', academic_year: '2026-2027', status: 'ACTIVE' },
+  { id: 4, student: 4, student_name: 'Léa Ndongo', teaching_unit: 3, unit_name: 'Droit civil', academic_year: '2025-2026', status: 'ACTIVE' },
+  { id: 5, student: 4, student_name: 'Léa Ndongo', teaching_unit: 4, unit_name: 'Français et communication', academic_year: '2025-2026', status: 'CLOSED' },
+  { id: 6, student: 5, student_name: 'Serge Ngando', teaching_unit: 5, unit_name: 'Anglais technique', academic_year: '2025-2026', status: 'ACTIVE' },
+]
+
+export const gradesFixture: Grade[] = [
+  { id: 1, enrollment: 1, student_name: 'Awa Mballa', unit_name: 'Mathématiques générales', value: '15.50', updated_at: '2026-12-10T10:00:00Z' },
+  { id: 2, enrollment: 2, student_name: 'Awa Mballa', unit_name: 'Algorithmique et programmation', value: '12.75', updated_at: '2026-12-11T11:00:00Z' },
+  { id: 3, enrollment: 3, student_name: 'Marie Fotso', unit_name: 'Mathématiques générales', value: '18.00', updated_at: '2026-12-09T09:00:00Z' },
+  { id: 4, enrollment: 4, student_name: 'Léa Ndongo', unit_name: 'Droit civil', value: '14.25', updated_at: '2026-12-08T14:00:00Z' },
+  { id: 5, enrollment: 5, student_name: 'Léa Ndongo', unit_name: 'Français et communication', value: '11.50', updated_at: '2026-12-07T16:00:00Z' },
+  { id: 6, enrollment: 6, student_name: 'Serge Ngando', unit_name: 'Anglais technique', value: '9.00', updated_at: '2026-12-06T12:00:00Z' },
+]
+
+export const transcriptsFixture: Transcript[] = [
+  {
+    id: 1, student: 1, student_name: 'Awa Mballa', academic_year: '2026-2027', average: '14.13', credits: 9,
+    lines: [
+      { code: 'MATH101', name: 'Mathématiques générales', credits: 4, value: '15.50' },
+      { code: 'INFO201', name: 'Algorithmique et programmation', credits: 5, value: '12.75' },
+    ],
+  },
+  {
+    id: 2, student: 2, student_name: 'Marie Fotso', academic_year: '2026-2027', average: '18.00', credits: 4,
+    lines: [{ code: 'MATH101', name: 'Mathématiques générales', credits: 4, value: '18.00' }],
+  },
+  {
+    id: 3, student: 4, student_name: 'Léa Ndongo', academic_year: '2025-2026', average: '13.08', credits: 6,
+    lines: [
+      { code: 'DROIT101', name: 'Droit civil', credits: 3, value: '14.25' },
+      { code: 'FRAN101', name: 'Français et communication', credits: 3, value: '11.50' },
+    ],
+  },
+  {
+    id: 4, student: 5, student_name: 'Serge Ngando', academic_year: '2025-2026', average: '9.00', credits: 2,
+    lines: [{ code: 'ANG101', name: 'Anglais technique', credits: 2, value: '9.00' }],
+  },
 ]
 
 export const dashboardFixture: DashboardPayload = {

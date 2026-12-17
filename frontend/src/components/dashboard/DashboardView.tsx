@@ -42,11 +42,11 @@ export function DashboardView({ data, user }: { data: DashboardPayload; user: Us
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="text-4xl font-semibold tracking-tight text-ink">
             {greeting()}, {user.first_name}
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            Espace {roleLabels[user.role]} — voici l’activité de SIGIS aujourd’hui.
+          <p className="mt-1 text-md text-muted">
+            Espace {roleLabels[user.role]} - voici l’activité de SIGIS aujourd’hui.
           </p>
         </div>
         <div className="flex items-center gap-2">

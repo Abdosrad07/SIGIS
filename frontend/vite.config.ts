@@ -3,8 +3,26 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { academicYears, admissionsFixture, dashboardFixture, demoUser, usersByRole } from './src/mocks/fixtures.ts'
-import type { Admission, AdmissionStatus } from './src/types/api.ts'
+import {
+  academicYears,
+  admissionsFixture,
+  dashboardFixture,
+  demoUser,
+  documentsFixture,
+  enrollmentsFixture,
+  gradesFixture,
+  studentsFixture,
+  teachingUnitsFixture,
+  transcriptsFixture,
+  usersByRole,
+} from './src/mocks/fixtures.ts'
+import type {
+  Admission,
+  AdmissionStatus,
+  Enrollment,
+  StudentDocument,
+  TeachingUnit,
+} from './src/types/api.ts'
 
 function respond(res: ServerResponse, data: unknown, status = 200) {
   res.statusCode = status
@@ -29,6 +47,56 @@ async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> 
   }
 }
 
+function serveList<T>(
+  res: ServerResponse,
+  list: T[],
+  url: URL,
+  searchKeys: string[],
+  pageSize = 6,
+) {
+  let items = [...list]
+  const record = (item: T) => item as unknown as Record<string, unknown>
+
+  const studentId = url.searchParams.get('student')
+  if (studentId) items = items.filter((item) => Number(record(item).student) === Number(studentId))
+
+  const query = url.searchParams.get('q')?.toLowerCase()
+  if (query) {
+    items = items.filter((item) =>
+      searchKeys.some((key) => String(record(item)[key] ?? '').toLowerCase().includes(query)),
+    )
+  }
+
+  const sort = url.searchParams.get('sort')
+  if (sort) {
+    const direction = url.searchParams.get('order') === 'asc' ? 1 : -1
+    items.sort((a, b) => {
+      const left = String(record(a)[sort] ?? '')
+      const right = String(record(b)[sort] ?? '')
+      return left.localeCompare(right) * direction
+    })
+  }
+
+  const page = Math.max(1, Number(url.searchParams.get('page') ?? 1))
+  const size = Math.min(50, Math.max(1, Number(url.searchParams.get('page_size') ?? pageSize)))
+  const start = (page - 1) * size
+  const data = items.slice(start, start + size)
+
+  respond(res, {
+    success: true,
+    data,
+    meta: {
+      pagination: {
+        count: items.length,
+        page,
+        page_size: size,
+        next: start + size < items.length ? page + 1 : null,
+        previous: page > 1 ? page - 1 : null,
+      },
+    },
+  })
+}
+
 const statusTransitions: Record<AdmissionStatus, AdmissionStatus[]> = {
   DRAFT: ['SUBMITTED'],
   SUBMITTED: ['ACCEPTED', 'REJECTED'],
@@ -38,6 +106,12 @@ const statusTransitions: Record<AdmissionStatus, AdmissionStatus[]> = {
 
 function mockApiPlugin(): Plugin {
   const admissions: Admission[] = admissionsFixture.map((item) => ({ ...item }))
+  const students = studentsFixture.map((item) => ({ ...item }))
+  const documents = documentsFixture.map((item) => ({ ...item }))
+  const units = teachingUnitsFixture.map((item) => ({ ...item }))
+  const enrollments = enrollmentsFixture.map((item) => ({ ...item }))
+  const grades = gradesFixture.map((item) => ({ ...item }))
+  const transcripts = transcriptsFixture.map((item) => ({ ...item }))
 
   return {
     name: 'sigis-mock-api',
@@ -195,25 +269,123 @@ function mockApiPlugin(): Plugin {
         }
 
         if (path === '/api/v1/students/' && method === 'GET') {
-          const data = dashboardFixture.activities.map((activity, index) => ({
-            id: index + 1,
-            matricule: `SIGIS-2026-${String(index + 1).padStart(3, '0')}`,
-            first_name: activity.student.split(' ')[0],
-            last_name: activity.student.split(' ')[1] ?? '',
-          }))
-          respond(res, {
-            success: true,
-            data,
-            meta: {
-              pagination: {
-                count: data.length,
-                page: 1,
-                page_size: 20,
-                next: null,
-                previous: null,
-              },
-            },
-          })
+          serveList(res, students, url, ['matricule', 'first_name', 'last_name', 'email'])
+          return
+        }
+
+        if (path === '/api/v1/documents/' && method === 'GET') {
+          serveList(res, documents, url, ['title', 'student_name', 'file_name'])
+          return
+        }
+
+        if (path === '/api/v1/documents/' && method === 'POST') {
+          const body = await readBody(req)
+          const student = students.find((item) => item.id === Number(body.student))
+          const created: StudentDocument = {
+            id: Math.max(...documents.map((item) => item.id)) + 1,
+            title: String(body.title ?? 'Document'),
+            student: student?.id ?? demoUser.id,
+            student_name: student ? `${student.first_name} ${student.last_name}` : 'Candidat',
+            file_name: String(body.file_name ?? 'document.pdf'),
+            size: Number(body.size ?? 0),
+            uploaded_at: new Date().toISOString(),
+            status: 'PENDING',
+          }
+          documents.unshift(created)
+          respond(res, { success: true, data: created, meta: {} }, 201)
+          return
+        }
+
+        const documentStatusMatch = path.match(/^\/api\/v1\/documents\/(\d+)\/status\/$/)
+        if (documentStatusMatch && method === 'PATCH') {
+          const document = documents.find((item) => item.id === Number(documentStatusMatch[1]))
+          if (!document) {
+            errorResponse(res, 404, 'NOT_FOUND', 'Document introuvable.')
+            return
+          }
+          const body = await readBody(req)
+          document.status = body.status === 'VALIDATED' || body.status === 'REJECTED' ? body.status : 'PENDING'
+          respond(res, { success: true, data: document, meta: {} })
+          return
+        }
+
+        if (path === '/api/v1/teaching-units/' && method === 'GET') {
+          serveList(res, units, url, ['code', 'name', 'teacher'])
+          return
+        }
+
+        if (path === '/api/v1/teaching-units/' && method === 'POST') {
+          const body = await readBody(req)
+          const created: TeachingUnit = {
+            id: Math.max(...units.map((item) => item.id)) + 1,
+            code: String(body.code ?? ''),
+            name: String(body.name ?? ''),
+            credits: Number(body.credits ?? 0),
+            teacher: String(body.teacher ?? 'Non assigné'),
+          }
+          units.unshift(created)
+          respond(res, { success: true, data: created, meta: {} }, 201)
+          return
+        }
+
+        if (path === '/api/v1/enrollments/' && method === 'GET') {
+          serveList(res, enrollments, url, ['student_name', 'unit_name', 'academic_year'])
+          return
+        }
+
+        if (path === '/api/v1/enrollments/' && method === 'POST') {
+          const body = await readBody(req)
+          const student = students.find((item) => item.id === Number(body.student))
+          const unit = units.find((item) => item.id === Number(body.teaching_unit))
+          const created: Enrollment = {
+            id: Math.max(...enrollments.map((item) => item.id)) + 1,
+            student: student?.id ?? demoUser.id,
+            student_name: student ? `${student.first_name} ${student.last_name}` : 'Étudiant',
+            teaching_unit: unit?.id ?? 0,
+            unit_name: unit?.name ?? 'UE inconnue',
+            academic_year: String(body.academic_year ?? '2026-2027'),
+            status: 'ACTIVE',
+          }
+          enrollments.unshift(created)
+          respond(res, { success: true, data: created, meta: {} }, 201)
+          return
+        }
+
+        if (path === '/api/v1/grades/' && method === 'GET') {
+          serveList(res, grades, url, ['student_name', 'unit_name'])
+          return
+        }
+
+        const gradeMatch = path.match(/^\/api\/v1\/grades\/(\d+)\/$/)
+        if (gradeMatch && method === 'PATCH') {
+          const grade = grades.find((item) => item.id === Number(gradeMatch[1]))
+          if (!grade) {
+            errorResponse(res, 404, 'NOT_FOUND', 'Note introuvable.')
+            return
+          }
+          const body = await readBody(req)
+          const value = Number(body.value)
+          if (!Number.isFinite(value) || value < 0 || value > 20) {
+            errorResponse(res, 400, 'VALIDATION_ERROR', 'La note doit être comprise entre 0 et 20.')
+            return
+          }
+          grade.value = value.toFixed(2)
+          grade.updated_at = new Date().toISOString()
+          respond(res, { success: true, data: grade, meta: {} })
+          return
+        }
+
+        if (path === '/api/v1/transcripts/' && method === 'GET') {
+          serveList(res, transcripts, url, ['student_name', 'academic_year'])
+          return
+        }
+
+        if (path === '/api/v1/users/me/' && method === 'PATCH') {
+          const body = await readBody(req)
+          demoUser.first_name = String(body.first_name ?? demoUser.first_name)
+          demoUser.last_name = String(body.last_name ?? demoUser.last_name)
+          demoUser.email = String(body.email ?? demoUser.email)
+          respond(res, { success: true, data: demoUser, meta: {} })
           return
         }
 

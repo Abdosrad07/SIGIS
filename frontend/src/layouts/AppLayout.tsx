@@ -289,18 +289,18 @@ export function AppLayout() {
       </aside>
 
       <div className={`transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${collapsed ? 'lg:pl-[100px]' : 'lg:pl-[272px]'}`}>
-        <header className="sticky top-3 z-20 mx-3 mt-3 flex h-16 items-center gap-3 rounded-2xl border border-line bg-white/90 px-4 shadow-[0_8px_30px_rgba(28,25,23,0.06)] backdrop-blur-xl md:mx-6">
+        <header className="sticky top-3 z-20 mx-3 mt-3 flex h-16 items-center bg-black gap-3 rounded-4xl px-4 md:mx-6">
           <button type="button" aria-label="Ouvrir le menu" onClick={() => setSidebarOpen(true)} className="text-muted lg:hidden">
             <Menu size={20} strokeWidth={2} />
           </button>
 
           <label className="relative hidden max-w-xs flex-1 md:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={15} {...solid} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={15}  />
             <input
               type="search"
               placeholder="Rechercher un étudiant, une admission…"
               aria-label="Recherche globale"
-              className="w-full rounded-xl border border-line bg-canvas py-2 pl-9 pr-3 text-xs outline-none placeholder:text-muted/70 focus:border-brand-400 focus:bg-white"
+              className="w-full rounded-2xl border border-line bg-canvas py-2 pl-9 pr-3 text-xs outline-none placeholder:text-muted/40 focus:border-brand-400 focus:bg-white"
             />
           </label>
 
@@ -321,9 +321,9 @@ export function AppLayout() {
               </label>
             ) : null}
 
-            <button type="button" aria-label="Notifications" className="relative grid size-9 place-items-center rounded-xl border border-line text-muted hover:text-ink">
-              <Bell size={16} {...solid} />
-              <span className="absolute right-2 top-2 size-1.5 rounded-full bg-brand-500" />
+            <button type="button" aria-label="Notifications" className="relative grid size-9 place-items-center rounded-xl border border-line bg-white m-3 text-muted hover:text-ink">
+              <Bell size={18} {...solid} />
+              <span className="absolute right-2 top-2 size-1.5 rounded-full  bg-brand-500" />
             </button>
           </div>
         </header>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { patch } from '../api'
 import { USE_MOCK_API } from '../config'
 import { usersByRole } from '../mocks/fixtures'
 import { fetchCurrentUser, login as loginRequest, logout as logoutRequest } from '../services/auth'
@@ -44,9 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(usersByRole[role])
   }, [])
 
+  const updateProfile = useCallback(async (data: { first_name: string; last_name: string; email: string }) => {
+    const updated = await patch<User>('/users/me/', data)
+    setUser(updated)
+  }, [])
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, canSwitchRole: USE_MOCK_API, login, logout, setRole }),
-    [user, status, login, logout, setRole],
+    () => ({ user, status, canSwitchRole: USE_MOCK_API, login, logout, setRole, updateProfile }),
+    [user, status, login, logout, setRole, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

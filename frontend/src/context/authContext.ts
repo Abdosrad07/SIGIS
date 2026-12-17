@@ -10,6 +10,7 @@ export interface AuthContextValue {
   login: (username: string, password: string) => Promise<void>
   logout: () => Promise<void>
   setRole: (role: Role) => void
+  updateProfile: (data: { first_name: string; last_name: string; email: string }) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

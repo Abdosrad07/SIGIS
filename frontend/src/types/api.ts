@@ -118,6 +118,73 @@ export interface PendingDocument {
   date: string
 }
 
+export interface StudentRecord {
+  id: number
+  matricule: string
+  first_name: string
+  last_name: string
+  email: string
+  academic_year: string
+  documents_count: number
+}
+
+export type DocumentStatus = 'PENDING' | 'VALIDATED' | 'REJECTED'
+
+export interface StudentDocument {
+  id: number
+  title: string
+  student: number
+  student_name: string
+  file_name: string
+  size: number
+  uploaded_at: string
+  status: DocumentStatus
+}
+
+export interface TeachingUnit {
+  id: number
+  code: string
+  name: string
+  credits: number
+  teacher: string
+}
+
+export interface Enrollment {
+  id: number
+  student: number
+  student_name: string
+  teaching_unit: number
+  unit_name: string
+  academic_year: string
+  status: 'ACTIVE' | 'CLOSED'
+}
+
+export interface Grade {
+  id: number
+  enrollment: number
+  student_name: string
+  unit_name: string
+  value: string
+  updated_at: string
+}
+
+export interface TranscriptLine {
+  code: string
+  name: string
+  credits: number
+  value: string
+}
+
+export interface Transcript {
+  id: number
+  student: number
+  student_name: string
+  academic_year: string
+  average: string
+  credits: number
+  lines: TranscriptLine[]
+}
+
 export interface StatusSlice {
   name: string
   value: number
