@@ -12,12 +12,42 @@ import {
 import { AdmissionStatusBadge } from './AdmissionStatusBadge'
 import type { Admission, AdmissionFilters, AdmissionStatus, Pagination, Role } from '../../types/api'
 
-const statusOptions: { value: AdmissionStatus | ''; label: string }[] = [
-  { value: '', label: 'Tous' },
-  { value: 'SUBMITTED', label: 'À traiter' },
-  { value: 'DRAFT', label: 'Brouillons' },
-  { value: 'ACCEPTED', label: 'Acceptées' },
-  { value: 'REJECTED', label: 'Rejetées' },
+const statusOptions: {
+  value: AdmissionStatus | ''
+  label: string
+  idle: string
+  active: string
+}[] = [
+  {
+    value: '',
+    label: 'Tous',
+    idle: 'border border-line bg-white text-muted hover:text-ink',
+    active: 'bg-brand-500 text-white',
+  },
+  {
+    value: 'SUBMITTED',
+    label: 'À traiter',
+    idle: 'bg-amber-50 text-amber-700 hover:bg-amber-100',
+    active: 'bg-amber-500 text-white',
+  },
+  {
+    value: 'DRAFT',
+    label: 'Brouillons',
+    idle: 'bg-stone-100 text-stone-600 hover:bg-stone-200',
+    active: 'bg-stone-500 text-white',
+  },
+  {
+    value: 'ACCEPTED',
+    label: 'Acceptées',
+    idle: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+    active: 'bg-emerald-600 text-white',
+  },
+  {
+    value: 'REJECTED',
+    label: 'Rejetées',
+    idle: 'bg-rose-50 text-rose-700 hover:bg-rose-100',
+    active: 'bg-rose-600 text-white',
+  },
 ]
 
 function formatDate(value: string | null) {
@@ -59,10 +89,10 @@ export function AdmissionsView({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-black px-3 py-1 text-[11px] font-semibold text-white">
+            <h1 className="text-3xl font-semibold tracking-tight text-ink">Admissions</h1>
+            <span className="rounded-full bg-brand-500 px-3 py-1 text-[11px] font-semibold text-white">
               {pagination?.count ?? 0} demandes
             </span>
-            <h1 className="text-3xl font-semibold tracking-tight text-ink">Admissions</h1>
           </div>
           <p className="mt-1 text-sm text-muted">
             {role === 'ETUDIANT'
@@ -127,10 +157,8 @@ export function AdmissionsView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onChange({ status: option.value })}
-                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-                  active
-                    ? 'bg-black text-white'
-                    : 'border border-line bg-white text-muted hover:border-brand-300 hover:text-brand-700'
+                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+                  active ? option.active : option.idle
                 }`}
               >
                 {option.label}
