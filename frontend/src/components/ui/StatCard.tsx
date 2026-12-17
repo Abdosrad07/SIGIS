@@ -43,7 +43,7 @@ export function StatCard({ kpi, featured = false }: { kpi: Kpi; featured?: boole
         </span>
       </div>
       <div>
-        <p className="text-[32px] font-semibold leading-none tracking-tight">{kpi.value}</p>
+        <p className="text-[42px] font-semibold leading-none tracking-tight">{kpi.value}</p>
         <p className={`mt-2 flex items-center gap-1 text-xs font-semibold ${trendTone}`}>
           <TrendIcon size={14} strokeWidth={2.4} />
           <span>{kpi.delta}</span>

@@ -24,7 +24,7 @@ describe('AdmissionsView', () => {
     expect(screen.getByRole('heading', { name: 'Admissions' })).toBeInTheDocument()
     expect(screen.getByText('Awa Mballa')).toBeInTheDocument()
     expect(screen.getByLabelText('Rechercher une admission')).toBeInTheDocument()
-    expect(screen.getByLabelText('Filtrer par statut')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Filtrer par statut' })).toBeInTheDocument()
     expect(screen.getByLabelText('Filtrer par année académique')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Nouvelle demande/ })).not.toBeInTheDocument()
   })
