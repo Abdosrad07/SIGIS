@@ -1,0 +1,189 @@
+{
+  "entities": [
+    {
+      "name": "ROLE",
+      "x": 100, "y": 100,
+      "attributes": [
+        {"name": "ID_Role", "type": "INT", "pk": true},
+        {"name": "Libelle_Role", "type": "VARCHAR(50)"}
+      ]
+    },
+    {
+      "name": "UTILISATEUR",
+      "x": 500, "y": 100,
+      "attributes": [
+        {"name": "ID_Utilisateur", "type": "INT", "pk": true},
+        {"name": "Nom_Utilisateur", "type": "VARCHAR(50)"},
+        {"name": "Mot_De_Passe", "type": "VARCHAR(255)"},
+        {"name": "Nom_Complet", "type": "VARCHAR(100)"},
+        {"name": "Email", "type": "VARCHAR(100)"},
+        {"name": "Actif", "type": "BOOLEAN"}
+      ]
+    },
+    {
+      "name": "ANNEE_ACADEMIQUE",
+      "x": 100, "y": 450,
+      "attributes": [
+        {"name": "ID_Annee", "type": "INT", "pk": true},
+        {"name": "Libelle", "type": "VARCHAR(20)"},
+        {"name": "Date_Debut", "type": "DATE"},
+        {"name": "Date_Fin", "type": "DATE"},
+        {"name": "Cloturee", "type": "BOOLEAN"}
+      ]
+    },
+    {
+      "name": "ETUDIANT",
+      "x": 900, "y": 100,
+      "attributes": [
+        {"name": "ID_Etudiant", "type": "INT", "pk": true},
+        {"name": "Numero_Etudiant", "type": "VARCHAR(20)"},
+        {"name": "Nom", "type": "VARCHAR(50)"},
+        {"name": "Prenom", "type": "VARCHAR(50)"},
+        {"name": "Date_Naissance", "type": "DATE"},
+        {"name": "Sexe", "type": "VARCHAR(10)"},
+        {"name": "Adresse", "type": "VARCHAR(150)"},
+        {"name": "Telephone", "type": "VARCHAR(20)"},
+        {"name": "Email", "type": "VARCHAR(100)"}
+      ]
+    },
+    {
+      "name": "ADMISSION",
+      "x": 1300, "y": 100,
+      "attributes": [
+        {"name": "ID_Admission", "type": "INT", "pk": true},
+        {"name": "Date_Candidature", "type": "DATE"},
+        {"name": "Statut", "type": "VARCHAR(20)"},
+        {"name": "Mention", "type": "VARCHAR(50)"}
+      ]
+    },
+    {
+      "name": "DOSSIER_ETUDIANT",
+      "x": 1700, "y": 100,
+      "attributes": [
+        {"name": "ID_Dossier", "type": "INT", "pk": true},
+        {"name": "Date_Creation", "type": "DATE"},
+        {"name": "Statut_Dossier", "type": "VARCHAR(20)"}
+      ]
+    },
+    {
+      "name": "DOCUMENT",
+      "x": 1700, "y": 450,
+      "attributes": [
+        {"name": "ID_Document", "type": "INT", "pk": true},
+        {"name": "Type_Document", "type": "VARCHAR(50)"},
+        {"name": "Chemin_Fichier", "type": "VARCHAR(255)"},
+        {"name": "Date_Depot", "type": "DATE"}
+      ]
+    },
+    {
+      "name": "FORMATION",
+      "x": 500, "y": 450,
+      "attributes": [
+        {"name": "ID_Formation", "type": "INT", "pk": true},
+        {"name": "Code_Formation", "type": "VARCHAR(20)"},
+        {"name": "Libelle", "type": "VARCHAR(100)"},
+        {"name": "Niveau", "type": "VARCHAR(20)"}
+      ]
+    },
+    {
+      "name": "UE",
+      "x": 1300, "y": 450,
+      "attributes": [
+        {"name": "ID_UE", "type": "INT", "pk": true},
+        {"name": "Code_UE", "type": "VARCHAR(20)"},
+        {"name": "Libelle", "type": "VARCHAR(100)"},
+        {"name": "Credits", "type": "INT"}
+      ]
+    },
+    {
+      "name": "INSCRIPTION",
+      "x": 500, "y": 800,
+      "attributes": [
+        {"name": "ID_Inscription", "type": "INT", "pk": true},
+        {"name": "Date_Inscription", "type": "DATE"},
+        {"name": "Type_Inscription", "type": "VARCHAR(20)"},
+        {"name": "Statut", "type": "VARCHAR(20)"}
+      ]
+    },
+    {
+      "name": "PAIEMENT",
+      "x": 100, "y": 800,
+      "attributes": [
+        {"name": "ID_Paiement", "type": "INT", "pk": true},
+        {"name": "Montant", "type": "DECIMAL(10,2)"},
+        {"name": "Date_Paiement", "type": "DATE"},
+        {"name": "Mode_Paiement", "type": "VARCHAR(20)"},
+        {"name": "Statut_Paiement", "type": "VARCHAR(20)"}
+      ]
+    },
+    {
+      "name": "NOTE",
+      "x": 900, "y": 800,
+      "attributes": [
+        {"name": "ID_Note", "type": "INT", "pk": true},
+        {"name": "Valeur_Note", "type": "DECIMAL(5,2)"},
+        {"name": "Session", "type": "VARCHAR(20)"},
+        {"name": "Date_Saisie", "type": "DATE"}
+      ]
+    }
+  ],
+  "associations": [
+    {"name": "A_ROLE", "x": 400, "y": 200},
+    {"name": "A_FORMATION_ADMISSION", "x": 1200, "y": 300},
+    {"name": "A_ADMISSION_ETUDIANT", "x": 1300, "y": 50},
+    {"name": "A_DOSSIER_ETUDIANT", "x": 1500, "y": 200},
+    {"name": "A_DOSSIER_DOCUMENT", "x": 1800, "y": 380},
+    {"name": "FORMATION_UE", "x": 900, "y": 560},
+    {"name": "A_INSCRIPTION_ETUDIANT", "x": 800, "y": 500},
+    {"name": "A_INSCRIPTION_ANNEE", "x": 300, "y": 720},
+    {"name": "A_INSCRIPTION_FORMATION", "x": 700, "y": 720},
+    {"name": "INSCRIPTION_UE", "x": 900, "y": 720},
+    {"name": "A_INSCRIPTION_PAIEMENT", "x": 300, "y": 900},
+    {"name": "A_INSCRIPTION_NOTE", "x": 700, "y": 1000},
+    {"name": "A_UE_NOTE", "x": 1100, "y": 720},
+    {"name": "A_NOTE_UTILISATEUR", "x": 700, "y": 50}
+  ],
+  "links": [
+    {"entity": "ROLE", "association": "A_ROLE", "card": "0,n"},
+    {"entity": "UTILISATEUR", "association": "A_ROLE", "card": "1,1"},
+
+    {"entity": "FORMATION", "association": "A_FORMATION_ADMISSION", "card": "0,n"},
+    {"entity": "ADMISSION", "association": "A_FORMATION_ADMISSION", "card": "1,1"},
+
+    {"entity": "ETUDIANT", "association": "A_ADMISSION_ETUDIANT", "card": "0,1"},
+    {"entity": "ADMISSION", "association": "A_ADMISSION_ETUDIANT", "card": "0,1"},
+
+    {"entity": "DOSSIER_ETUDIANT", "association": "A_DOSSIER_ETUDIANT", "card": "1,1"},
+    {"entity": "ETUDIANT", "association": "A_DOSSIER_ETUDIANT", "card": "1,1"},
+
+    {"entity": "DOSSIER_ETUDIANT", "association": "A_DOSSIER_DOCUMENT", "card": "0,n"},
+    {"entity": "DOCUMENT", "association": "A_DOSSIER_DOCUMENT", "card": "1,1"},
+
+    {"entity": "FORMATION", "association": "FORMATION_UE", "card": "1,n"},
+    {"entity": "UE", "association": "FORMATION_UE", "card": "1,n"},
+
+    {"entity": "ETUDIANT", "association": "A_INSCRIPTION_ETUDIANT", "card": "0,n"},
+    {"entity": "INSCRIPTION", "association": "A_INSCRIPTION_ETUDIANT", "card": "1,1"},
+
+    {"entity": "ANNEE_ACADEMIQUE", "association": "A_INSCRIPTION_ANNEE", "card": "0,n"},
+    {"entity": "INSCRIPTION", "association": "A_INSCRIPTION_ANNEE", "card": "1,1"},
+
+    {"entity": "FORMATION", "association": "A_INSCRIPTION_FORMATION", "card": "0,n"},
+    {"entity": "INSCRIPTION", "association": "A_INSCRIPTION_FORMATION", "card": "1,1"},
+
+    {"entity": "INSCRIPTION", "association": "INSCRIPTION_UE", "card": "0,n"},
+    {"entity": "UE", "association": "INSCRIPTION_UE", "card": "1,n"},
+
+    {"entity": "INSCRIPTION", "association": "A_INSCRIPTION_PAIEMENT", "card": "0,n"},
+    {"entity": "PAIEMENT", "association": "A_INSCRIPTION_PAIEMENT", "card": "1,1"},
+
+    {"entity": "INSCRIPTION", "association": "A_INSCRIPTION_NOTE", "card": "0,n"},
+    {"entity": "NOTE", "association": "A_INSCRIPTION_NOTE", "card": "1,1"},
+
+    {"entity": "UE", "association": "A_UE_NOTE", "card": "0,n"},
+    {"entity": "NOTE", "association": "A_UE_NOTE", "card": "1,1"},
+
+    {"entity": "UTILISATEUR", "association": "A_NOTE_UTILISATEUR", "card": "0,n"},
+    {"entity": "NOTE", "association": "A_NOTE_UTILISATEUR", "card": "0,1"}
+  ]
+}
