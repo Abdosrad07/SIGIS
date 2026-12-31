@@ -1,91 +1,80 @@
-# Contrat API central SIGIS
+﻿# Contrat API central SIGIS
 
-Ce document synchronise les équipes frontend et backend. Toute modification doit faire l’objet d’une revue avant modification du code.
+Ce document synchronise les equipes frontend et backend. Toute modification doit faire l'objet d'une revue avant modification du code.
 
 ## Configuration
 
-- Base locale : `http://127.0.0.1:8000/api/v1`
-- Version : `v1`
-- Format : JSON avec `Content-Type: application/json`
-- Authentification prévue : sessions sécurisées puis JWT access/refresh selon roadmap
-- CORS : origines configurées par `CORS_ALLOWED_ORIGINS`
+- Base locale : http://127.0.0.1:8000/api/v1
+- Version : 1
+- Format : JSON avec Content-Type: application/json
+- Authentification : session Django (cookie) + CSRF selon configuration
+- CORS : origines configurees par CORS_ALLOWED_ORIGINS
 
-## Format des succès
+## Format des succes
 
-```json
+`json
 {
   "success": true,
   "data": {},
   "meta": {}
 }
-```
+`
 
 ## Format des erreurs
 
-```json
+`json
 {
   "success": false,
   "error": {
     "code": "VALIDATION_ERROR",
-    "message": "Les données envoyées sont invalides.",
+    "message": "Les donnees envoyees sont invalides.",
     "fields": { "email": ["Ce champ est requis."] }
   },
   "meta": {}
 }
-```
+`
 
 ## Codes HTTP
 
-- `200` succès
-- `201` création
-- `204` suppression
-- `400` validation
-- `401` authentification requise
-- `403` autorisation insuffisante
-- `404` ressource absente
-- `409` conflit
-- `500` erreur serveur
+- 200 succes
+- 201 creation
+- 400 validation
+- 401 authentification requise
+- 403 autorisation insuffisante
+- 404 ressource absente
+- 409 conflit
+- 500 erreur serveur
 
 ## Pagination
 
-Les listes utilisent `page` et `page_size`. La réponse contient `meta.pagination` avec `count`, `page`, `page_size`, `next` et `previous`.
+Les listes utilisent page et page_size. La reponse contient meta.pagination avec count, page, page_size, 	otal_pages, 
+ext et previous.
 
 ## Endpoints
 
-| Domaine | Méthode | URL | État | Permission |
+| Domaine | Methode | URL | Etat | Permission |
 |---|---|---|---|---|
-| Santé | GET | `/health/` | IMPLÉMENTÉ | Public |
-| Authentification | POST | `/auth/login/` | PLANNED | Public |
-| Authentification | POST | `/auth/logout/` | PLANNED | Authentifié |
-| Utilisateurs | GET | `/users/me/` | PLANNED | Authentifié |
-| Admissions | GET/POST | `/admissions/` | PLANNED | Personnel/administration |
-| Étudiants | GET | `/students/` | PLANNED | Personnel/étudiant propriétaire |
-| Dossiers | GET/POST | `/student-records/` | PLANNED | Personnel/étudiant propriétaire |
-| Documents | GET/POST | `/documents/` | PLANNED | Personnel/étudiant propriétaire |
-| UE | GET/POST | `/teaching-units/` | PLANNED | Personnel ; lecture selon rôle |
-| Inscriptions | GET/POST | `/enrollments/` | PLANNED | Personnel/étudiant propriétaire |
-| Notes | GET/PUT | `/grades/` | PLANNED | Enseignant/personnel |
-| Relevés | GET | `/transcripts/` | PLANNED | Étudiant propriétaire/personnel |
-| Tableau de bord | GET | `/dashboard/` | PLANNED | Selon rôle |
+| Sante | GET | /health/ | IMPLEMENTE | Public |
+| Authentification | POST | /auth/login/ | IMPLEMENTE (existant) | Public |
+| Authentification | POST | /auth/logout/ | IMPLEMENTE (existant) | Authentifie |
+| Utilisateurs | GET | /users/me/ | IMPLEMENTE (existant) | Authentifie |
+| Admissions | GET/POST | /admissions/ | EXISTANT (A) | Selon regles admissions |
+| Admissions | GET/PATCH | /admissions/{id}/ | EXISTANT (A) | Proprietaire/staff |
+| Admissions | PATCH | /admissions/{id}/status/ | EXISTANT (A) | Staff/admin |
+| Documents | GET/POST | /documents/ | IMPLEMENTE (B) | Authentifie; etudiant = son dossier, staff = tous |
+| Documents | GET | /documents/{id}/ | IMPLEMENTE (B) | Proprietaire ou staff |
+| Documents | GET | /documents/{id}/download/ | IMPLEMENTE (B) | Proprietaire ou staff |
+| UE | GET/POST | /teaching-units/ | IMPLEMENTE (B) | Lecture authentifie; ecriture staff/admin |
+| UE | GET/PATCH | /teaching-units/{id}/ | IMPLEMENTE (B) | Lecture authentifie; ecriture staff/admin |
+| Inscriptions | GET/POST | /enrollments/ | IMPLEMENTE (B) | Etudiant = ses inscriptions; staff = tous |
+| Inscriptions | GET | /enrollments/{id}/ | IMPLEMENTE (B) | Proprietaire ou staff |
+| Notes | GET/POST | /grades/ | IMPLEMENTE (B) | Lecture selon role; creation enseignant/admin |
+| Notes | GET/PATCH | /grades/{id}/ | IMPLEMENTE (B) | Lecture selon role; modification enseignant/admin |
+| Releves | GET | /transcripts/ | IMPLEMENTE (B) | Etudiant proprietaire ou staff |
 
-## Exemples
+## Notes B (documents / parcours)
 
-### Health
-
-`GET /api/v1/health/`
-
-```json
-{
-  "success": true,
-  "data": { "status": "healthy", "service": "SIGIS API", "timestamp": "2026-11-27T12:00:00Z" },
-  "meta": {}
-}
-```
-
-### Login prévu
-
-```json
-{ "username": "demo", "password": "mot-de-passe" }
-```
-
-Réponse prévue : utilisateur et jetons d’accès selon l’authentification retenue.
+- Upload document (multipart/form-data) champs: student, 	itle, ile.
+- Validations document: titre requis (<=150), taille max 5 Mo, extensions autorisees .pdf,.jpg,.jpeg,.png, MIME autorise.
+- Relevé: GET /api/v1/transcripts/?student=<id>&academic_year=<id> retourne summary (moyenne ponderee par credits, credits valides si note >= 10) et items.
+- Les erreurs de doublon (UE code, inscription unique, note unique) retournent 400 (validation) ou 409 selon le cas.

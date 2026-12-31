@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.conf import settings
+from apps.core.models import Admission, AcademicYear
 
 
 class AdmissionListSerializer(serializers.ModelSerializer):
@@ -50,7 +51,7 @@ class AdmissionCreateSerializer(serializers.ModelSerializer):
 
         # Verify academic year exists
         academic_year_id = data.get('academic_year')
-        from core.models import AcademicYear
+        from apps.core.models import AcademicYear
         try:
             academic_year = AcademicYear.objects.get(id=academic_year_id)
         except Exception:
