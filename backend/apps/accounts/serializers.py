@@ -1,7 +1,6 @@
-from rest_framework import serializers
-from django.contrib.auth import authenticate, login, logout
+﻿from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
-from .models import UserProfile
+from rest_framework import serializers
 
 
 class LoginSerializer(serializers.Serializer):
@@ -9,31 +8,31 @@ class LoginSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(max_length=128, write_only=True)
 
-    def validate(self, data):
-        user = authenticate(**data)
+    def validate(self, attrs):
+        request = self.context.get('request')
+        user = authenticate(request=request, username=attrs.get('username'), password=attrs.get('password'))
         if user is None:
-            raise serializers.ValidationError(
-                {'error': {'code': 'AUTHENTICATION_FAILED', 'message': 'Identifiants invalides.'}}
-            )
+            raise serializers.ValidationError('Identifiants invalides.')
         if not user.is_active:
-            raise serializers.ValidationError(
-                {'error': {'code': 'ACCOUNT_DISABLED', 'message': 'Ce compte est désactivé.'}}
-            )
-        # Log the user in to establish session
-        login(self.context['request'], user)
+            raise serializers.ValidationError('Ce compte est désactivé.')
+        login(request, user)
         return {'user': user}
 
 
 class LogoutSerializer(serializers.Serializer):
     """Serializer for user logout with Django sessions."""
-    def validate(self, data):
-        logout(self.context['request'])
-        return {'detail': 'Déconnecté avec succès.'}
+
+    def validate(self, attrs):
+        request = self.context.get('request')
+        if request is None or not request.user.is_authenticated:
+            raise serializers.ValidationError('Aucun utilisateur authentifié.')
+        logout(request)
+        return {}
 
 
 class UserMeSerializer(serializers.ModelSerializer):
     """Serializer for retrieving current user information including profile role."""
-    role = serializers.CharField(source='profile.role', read_only=True)
+    role = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -41,4 +40,8 @@ class UserMeSerializer(serializers.ModelSerializer):
             'id', 'username', 'email', 'first_name', 'last_name',
             'role', 'date_joined',
         ]
-        read_only_fields = fields[:]
+        read_only_fields = fields
+
+    def get_role(self, obj):
+        profile = getattr(obj, 'profile', None)
+        return getattr(profile, 'role', None)

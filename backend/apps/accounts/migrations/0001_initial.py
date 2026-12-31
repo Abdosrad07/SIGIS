@@ -1,4 +1,6 @@
+﻿from django.conf import settings
 from django.db import migrations, models
+import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
@@ -17,7 +19,7 @@ class Migration(migrations.Migration):
                 ('role', models.CharField(choices=[('ADMIN', 'Administrateur'), ('PERSONNEL', 'Personnel'), ('ENSEIGNANT', 'Enseignant'), ('ETUDIANT', 'Etudiant')], default='ETUDIANT', max_length=20)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
-                ('user', models.OneToOneField(on_delete=models.PROTECT, related_name='profile', to=settings.AUTH_USER_MODEL)),
+                ('user', models.OneToOneField(on_delete=django.db.models.deletion.PROTECT, related_name='profile', to=settings.AUTH_USER_MODEL)),
             ],
             options={
                 'ordering': ['role', 'user__last_name', 'user__first_name'],

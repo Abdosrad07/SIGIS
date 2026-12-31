@@ -1,5 +1,7 @@
-from django.conf import settings
+﻿from django.conf import settings
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 
 class UserRole(models.TextChoices):
@@ -28,20 +30,26 @@ class UserProfile(models.Model):
         ordering = ['role', 'user__last_name', 'user__first_name']
 
     def __str__(self):
-        return f'{self.user.get_full_name()} ({self.get_role_display()})'
+        return f'{self.user.get_full_name() or self.user.username} ({self.get_role_display()})'
 
     @property
     def is_admin(self):
-        return self.role == self.Role.ADMIN
+        return self.role == UserRole.ADMIN
 
     @property
     def is_personnel(self):
-        return self.role == self.Role.PERSONNEL
+        return self.role == UserRole.PERSONNEL
 
     @property
     def is_enseignant(self):
-        return self.role == self.Role.ENSEIGNANT
+        return self.role == UserRole.ENSEIGNANT
 
     @property
     def is_etudiant(self):
-        return self.role == self.Role.ETUDIANT
+        return self.role == UserRole.ETUDIANT
+
+
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        UserProfile.objects.get_or_create(user=instance)

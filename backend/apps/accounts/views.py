@@ -1,10 +1,8 @@
-from rest_framework.views import APIView
+﻿from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.decorators import authentication_classes, permission_classes
-from django.contrib.auth import authenticate, login, logout
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .serializers import LoginSerializer, LogoutSerializer, UserMeSerializer
 
@@ -12,29 +10,20 @@ from .serializers import LoginSerializer, LogoutSerializer, UserMeSerializer
 class LoginView(APIView):
     """POST /api/v1/auth/login/ - Authenticate user and establish session."""
     authentication_classes = [SessionAuthentication]
-    permission_classes = []
+    permission_classes = [AllowAny]
 
     def post(self, request):
-        serializer = LoginSerializer(
-            data=request.data,
-            context={'request': request},
+        serializer = LoginSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        return Response(
+            {
+                'success': True,
+                'data': {'user': UserMeSerializer(user).data},
+                'meta': {},
+            },
+            status=status.HTTP_200_OK,
         )
-        if serializer.is_valid(raise_exception=True):
-            data = serializer.validated_data
-            user = data['user']
-            return Response(
-                {
-                    'success': True,
-                    'data': {
-                        'user': UserMeSerializer(user).data,
-                    },
-                    'meta': {},
-                },
-                status=status.HTTP_200_OK,
-            )
-
-    def get_serializer_class(self):
-        return LoginSerializer
 
 
 class LogoutView(APIView):
@@ -44,16 +33,8 @@ class LogoutView(APIView):
 
     def post(self, request):
         serializer = LogoutSerializer(data={}, context={'request': request})
-        if serializer.is_valid(raise_exception=True):
-            data = serializer.validated_data
-            return Response(
-                {
-                    'success': True,
-                    'data': {},
-                    'meta': {},
-                },
-                status=status.HTTP_200_OK,
-            )
+        serializer.is_valid(raise_exception=True)
+        return Response({'success': True, 'data': {}, 'meta': {}}, status=status.HTTP_200_OK)
 
 
 class UserMeView(APIView):
@@ -62,11 +43,10 @@ class UserMeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        serializer = UserMeSerializer(request.user)
         return Response(
             {
                 'success': True,
-                'data': serializer.data,
+                'data': UserMeSerializer(request.user).data,
                 'meta': {},
             },
             status=status.HTTP_200_OK,

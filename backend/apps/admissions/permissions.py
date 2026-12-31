@@ -1,54 +1,52 @@
-from rest_framework import permissions
-
-
-class IsAuthenticated(permissions.BasePermission):
-    """Custom permission: user must be authenticated."""
-
-    def has_permission(self, request, view):
-        return request.user and request.user.is_authenticated
+﻿from rest_framework import permissions
 
 
 class IsOwner(permissions.BasePermission):
-    """Permission: only the owner of the object can access it."""
+    """Only the owner can access the object."""
 
     def has_object_permission(self, request, view, obj):
-        # Owner can be the applicant (user who created the admission)
-        return obj.applicant_id == request.user.id
+        return getattr(obj, 'applicant_id', None) == request.user.id
 
 
 class IsStaffOrReadOnly(permissions.BasePermission):
-    """Permission: staff/superuser can write, others can only read."""
+    """Staff can write, others read only their own objects."""
 
     def has_permission(self, request, view):
-        # Read permissions are allowed for any authenticated user
         if request.method in permissions.SAFE_METHODS:
-            return request.user and request.user.is_authenticated
-        # Write permissions are only for staff/superuser
-        return request.user and (request.user.is_staff or request.user.is_superuser)
+            return bool(request.user and request.user.is_authenticated)
+        return bool(request.user and (request.user.is_staff or request.user.is_superuser))
 
     def has_object_permission(self, request, view, obj):
-        # Staff/superuser can always access
         if request.user and (request.user.is_staff or request.user.is_superuser):
             return True
-        # Others can only read their own object
-        return obj.applicant_id == request.user.id
+        if request.method in permissions.SAFE_METHODS:
+            return getattr(obj, 'applicant_id', None) == request.user.id
+        return False
 
 
 class IsStaffWrite(permissions.BasePermission):
-    """Permission: only staff/superuser can write/modify status."""
+    """Only staff/superuser or admin/personnel profile can write."""
 
     def has_permission(self, request, view):
-        return request.user and (request.user.is_staff or request.user.is_superuser)
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if user.is_staff or user.is_superuser:
+            return True
+        profile = getattr(user, 'profile', None)
+        return bool(profile and profile.role in ('ADMIN', 'PERSONNEL'))
 
 
 class IsOwnerOrStaff(permissions.BasePermission):
-    """Permission: owner can edit, staff can fully access."""
+    """Owner or staff/admin/personnel can access."""
 
     def has_object_permission(self, request, view, obj):
-        # Staff/superuser has full access
-        if request.user and (request.user.is_staff or request.user.is_superuser):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if user.is_staff or user.is_superuser:
             return True
-        # Owner can view and edit their own DRAFT admissions
-        if obj.applicant_id == request.user.id:
+        profile = getattr(user, 'profile', None)
+        if profile and profile.role in ('ADMIN', 'PERSONNEL'):
             return True
-        return False
+        return getattr(obj, 'applicant_id', None) == user.id
