@@ -1,0 +1,16 @@
+ROLE(#ID_Role, Libelle_Role)
+UTILISATEUR(#ID_Utilisateur, Nom_Utilisateur, Mot_De_Passe, Nom_Complet, Email, Actif, ID_Role*)
+ANNEE_ACADEMIQUE(#ID_Annee, Libelle, Date_Debut, Date_Fin, Cloturee)
+ETUDIANT(#ID_Etudiant, Numero_Etudiant, Nom, Prenom, Date_Naissance, Sexe, Adresse, Telephone, Email, ID_Admission*)
+ADMISSION(#ID_Admission, Date_Candidature, Statut, Mention, ID_Formation*)
+DOSSIER_ETUDIANT(#ID_Dossier, Date_Creation, Statut_Dossier, ID_Etudiant*)
+DOCUMENT(#ID_Document, Type_Document, Chemin_Fichier, Date_Depot, ID_Dossier*)
+FORMATION(#ID_Formation, Code_Formation, Libelle, Niveau)
+UE(#ID_UE, Code_UE, Libelle, Credits)
+INSCRIPTION(#ID_Inscription, Date_Inscription, Type_Inscription, Statut, ID_Etudiant*, ID_Annee*, ID_Formation*)
+PAIEMENT(#ID_Paiement, Montant, Date_Paiement, Mode_Paiement, Statut_Paiement, ID_Inscription*)
+NOTE(#ID_Note, Valeur_Note, Session, Date_Saisie, ID_Inscription*, ID_UE*, ID_Utilisateur*)
+FORMATION_UE(#ID_Formation*, #ID_UE*)
+INSCRIPTION_UE(#ID_Inscription*, #ID_UE*)
+
+# = primary key, * = foreign key
